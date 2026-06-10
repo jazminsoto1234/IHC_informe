@@ -1,0 +1,7 @@
+\customchapter{RESUMEN}
+
+Los Modelos de Lenguaje Grandes (LLMs) siguen siendo vulnerables a ataques de jailbreak capaces de inducir respuestas perjudiciales. En la literatura reciente aparece una tensión recurrente: algunas defensas reducen el costo durante la inferencia, pero requieren entrenamiento costoso; otras evitan modificar el modelo, aunque añaden varias evaluaciones por consulta. Frente a este escenario, este proyecto plantea SmoothPatch, una defensa adversarial que trabaja directamente sobre el espacio de embeddings. La propuesta entrena offline un parche vectorial con ejemplos generados mediante Greedy Coordinate Gradient (GCG) y lo aplica después, de forma fija, sobre las representaciones internas de Llama 3.2-3B durante la inferencia, sin modificar sus pesos. Se busca reducir la tasa de éxito del atacante (ASR) y, al mismo tiempo, conservar la utilidad del modelo medida con MMLU. Con ello se evalúa si el espacio de embeddings puede servir como punto de intervención práctico para mejorar la seguridad sin trasladar un costo alto a cada consulta.  
+
+\noindent\textbf{Palabras clave:}\par
+\noindent \underline{Modelos de Lenguaje Grandes (LLMs)}; \underline{Jailbreak}; \underline{Ataques Adversariales};\par
+\noindent \underline{Espacio de Embeddings}; \underline{SmoothPatch}.

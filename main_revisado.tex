@@ -1,0 +1,922 @@
+\documentclass[12pt,a4paper]{article}
+
+% ---------------- PAQUETES ----------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{setspace}
+\usepackage[table]{xcolor}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{ragged2e}
+\usepackage{pdflscape}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{ragged2e}
+
+% ---------------- CONFIGURACIÓN ----------------
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.75em}
+\renewcommand{\arraystretch}{1.25}
+\setlist[itemize]{leftmargin=1.1cm}
+\setlist[enumerate]{leftmargin=1.1cm}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black
+}
+
+\graphicspath{{./assets/}}
+
+\definecolor{mainTeal}{HTML}{2AA69D}
+\definecolor{mainYellow}{HTML}{FFC53D}
+\definecolor{softBg}{HTML}{FFF8EA}
+\definecolor{softLine}{HTML}{EADFC8}
+
+\newcommand{\franjaHito}[1]{%
+    \cleardoublepage
+    \addcontentsline{toc}{part}{#1}
+    \begin{center}
+        \vspace*{5.5cm}
+        \hrule height 2pt
+        \vspace{0.5cm}
+        {\Huge \textbf{\MakeUppercase{#1}}}
+        \vspace{0.5cm}
+        \hrule height 2pt
+    \end{center}
+    \newpage
+}
+
+\newcommand{\apaRef}[1]{%
+    \par\noindent\hangindent=1.27cm\hangafter=1 #1\par\vspace{0.45em}
+}
+
+\newcommand{\req}[4]{%
+    \medskip
+    \textbf{#1. #2}\\
+    #3\\
+    \textit{Fundamentación:} #4\par
+}
+
+\newcommand{\nota}[1]{%
+\begin{center}
+\fcolorbox{softLine}{softBg}{\begin{minipage}{0.93\textwidth}#1\end{minipage}}
+\end{center}
+}
+
+% ============================================================
+\begin{document}
+% ============================================================
+
+% ---------------- CARÁTULA ----------------
+\begin{titlepage}
+    \centering
+    \vspace*{1.7cm}
+    {\Huge \textbf{Simulador VR de Bolos}}\\[0.4cm]
+    {\Large Experiencia de juego en realidad virtual}\\[1.4cm]
+    {\Large \textbf{Informe de Proyecto Final --- Hitos 1 y 2}}\\[2.4cm]
+
+    \textbf{Curso:} CS2H01 - Human Computer Interaction\\[0.35cm]
+    \textbf{Profesor:} Teófilo Chambilla\\[1.2cm]
+
+    \textbf{Integrantes:}\\[0.2cm]
+    Manyory Estefany Cueva Mendoza\\
+    Jazmin Nicole Soto Quiñonez\\
+    Renzo Josimar Felix Aponte\\[1.8cm]
+
+    \vfill
+    {\large Lima, Perú --- 2026}
+\end{titlepage}
+
+% ---------------- ÍNDICE ----------------
+\newpage
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+
+\franjaHito{Hito 1}
+
+% ============================================================
+\section{Antecedentes}
+% ============================================================
+
+El proyecto propone el desarrollo de un \textbf{simulador de bolos en realidad virtual (VR)} cuyo propósito central es ofrecer al usuario una experiencia de juego inmersiva e interactiva dentro de una pista de bolos virtual. La motivación surge de la oportunidad que brinda la realidad virtual para recrear deportes y actividades físicas en entornos digitales: el usuario puede lanzar la bola, derribar pinos y competir con otros jugadores sin necesidad de un espacio físico real. Para alguien que nunca ha jugado bolos o que no tiene acceso a una bolera, esta simulación permite aprender la mecánica del juego, practicar el lanzamiento y disfrutar de la experiencia competitiva en un entorno accesible.
+
+Como trabajo relacionado, existen experiencias de deportes en VR como \textit{Bowling VR} y otros títulos de plataformas como Meta Quest, donde los usuarios interactúan físicamente con objetos virtuales mediante controladores de movimiento. Sin embargo, el enfoque de este proyecto integra \textbf{multijugador, puntuación en tiempo real y una experiencia completa de partida}. Desde la perspectiva de la Interacción Humano-Computador (IHC), la propuesta se fundamenta en tres principios: las \textbf{affordances} (Norman, 2013), para que los controles de lanzamiento comuniquen naturalmente cómo interactuar con la bola; la \textbf{carga cognitiva} (Sweller, 1988), para presentar la puntuación y el estado del juego de forma clara y sin sobrecargar al usuario; y la \textbf{retroalimentación inmediata} (Nielsen, 1994), para que cada lanzamiento y derribo de pinos genere una respuesta visual y sonora clara. La literatura sobre VR en entretenimiento y deporte respalda que estos entornos incrementan la motivación y la sensación de presencia cuando la interacción es física y directa (Conrad et al., 2024).
+
+% ============================================================
+\section{Requisitos de diseño y persona}
+% ============================================================
+
+\subsection{Requisitos funcionales}
+
+Los siguientes requisitos funcionales definen las capacidades concretas que el sistema debe ofrecer, organizados por semana de desarrollo.
+
+\begingroup
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+\setlength{\tabcolsep}{6pt}
+
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+
+\begin{longtable}{@{}L{0.9cm} L{3.2cm} L{1.6cm} L{7.5cm}@{}}
+\caption{Requisitos funcionales del simulador VR de bolos.} \label{tab:rf} \\
+\toprule
+\textbf{ID} & \textbf{Nombre} & \textbf{Semana} & \textbf{Descripción} \\
+\midrule
+\endfirsthead
+
+\multicolumn{4}{c}{\tablename\ \thetable\ -- \textit{Continuación}} \\[2pt]
+\toprule
+\textbf{ID} & \textbf{Nombre} & \textbf{Semana} & \textbf{Descripción} \\
+\midrule
+\endhead
+
+\midrule \multicolumn{4}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+RF01 & Acceso al entorno virtual de bolos & 11 & El sistema debe permitir acceder a un entorno virtual de bolos. \\
+\addlinespace
+
+RF02 & Visualización de pista y pinos & 11 & El sistema debe mostrar la pista y los pinos dentro del entorno de juego. \\
+\addlinespace
+
+RF03 & Inicio de partida & 11 & El sistema debe permitir iniciar una partida. \\
+\addlinespace
+
+RF04 & Sujeción de la bola mediante controles VR & 12 & El sistema debe permitir sujetar la bola mediante controles de realidad virtual. \\
+\addlinespace
+
+RF05 & Lanzamiento de la bola & 12 & El sistema debe permitir lanzar la bola hacia la pista. \\
+\addlinespace
+
+RF06 & Detección de interacción con objetos & 12 & El sistema debe detectar la interacción del usuario con los objetos del entorno. \\
+\addlinespace
+
+RF07 & Detección de pinos derribados & 13 & El sistema debe detectar los pinos derribados después de cada lanzamiento. \\
+\addlinespace
+
+RF08 & Cálculo de puntuación & 13 & El sistema debe calcular la puntuación obtenida por cada jugador. \\
+\addlinespace
+
+RF09 & Visualización de puntuación & 13 & El sistema debe mostrar la puntuación durante la partida. \\
+\addlinespace
+
+RF10 & Creación de sala multijugador & 14 & El sistema debe permitir crear una sala multijugador. \\
+\addlinespace
+
+RF11 & Unión a sala multijugador & 14 & El sistema debe permitir que múltiples jugadores se unan a una sala. \\
+\addlinespace
+
+RF12 & Gestión de turnos & 14 & El sistema debe gestionar el cambio de turno entre los jugadores conectados. \\
+\addlinespace
+
+RF13 & Registro de puntuación individual & 15 & El sistema debe registrar la puntuación individual de cada jugador conectado. \\
+\addlinespace
+
+RF14 & Clasificación final de jugadores & 15 & El sistema debe mostrar la clasificación final de los jugadores al finalizar la partida. \\
+\addlinespace
+
+RF15 & Integración de funcionalidades & 15 & El sistema debe integrar las funcionalidades desarrolladas en una única experiencia de juego. \\
+\addlinespace
+
+RF16 & Sonidos de ambientación e inmersión & 15 & El sistema debe reproducir efectos de sonido y música de fondo que refuercen la inmersión del jugador en el entorno virtual de bolos. \\
+\addlinespace
+
+\multicolumn{4}{l}{\textit{Semana 16 — Semana de presentación. Sin nuevos requisitos funcionales.}} \\
+
+\end{longtable}
+\endgroup
+
+% -------------------------------------------------------
+\subsection{Requisitos no funcionales}
+
+Los siguientes requisitos no funcionales establecen las cualidades de calidad que debe cumplir el sistema, organizados por semana de desarrollo.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{
+  >{\RaggedRight\arraybackslash}p{1.0cm}
+  >{\RaggedRight\arraybackslash}p{3.4cm}
+  >{\RaggedRight\arraybackslash}p{1.6cm}
+  >{\RaggedRight\arraybackslash}X}
+\toprule
+\textbf{ID} & \textbf{Nombre} & \textbf{Semana} & \textbf{Descripción} \\
+\midrule
+
+RNF01 &
+Interfaz comprensible &
+11 &
+La interfaz debe ser comprensible para los usuarios. \\
+
+\midrule
+
+RNF02 &
+Coherencia visual temática &
+11 &
+Los elementos visuales deben mantener coherencia con la temática del juego. \\
+
+\midrule
+
+RNF03 &
+Naturalidad de las interacciones &
+12 &
+Las interacciones deben percibirse de forma natural. \\
+
+\midrule
+
+RNF04 &
+Inmersión del jugador &
+12 &
+La experiencia de uso debe favorecer la inmersión del jugador. \\
+
+\midrule
+
+RNF05 &
+Claridad de la información presentada &
+13 &
+La información presentada debe ser clara y fácil de interpretar. \\
+
+\midrule
+
+RNF06 &
+Consistencia de la experiencia multijugador &
+14 &
+La experiencia de juego debe mantenerse consistente para todos los participantes. \\
+
+\midrule
+
+RNF07 &
+Comprensibilidad de la interacción entre jugadores &
+14 &
+La interacción entre jugadores debe resultar comprensible durante la partida. \\
+
+\midrule
+
+RNF08 &
+Uniformidad en la experiencia de uso &
+15 &
+El sistema debe presentar uniformidad en su experiencia de uso. \\
+
+\midrule
+
+RNF09 &
+Adecuación para demostración académica &
+15 &
+El sistema debe ser adecuado para una demostración académica. \\
+
+\midrule
+
+\multicolumn{4}{l}{\textit{Semana 16 — Semana de presentación. Sin nuevos requisitos no funcionales.}} \\
+
+\bottomrule
+\end{tabularx}
+\caption{Requisitos no funcionales del simulador VR de bolos.}
+\label{tab:rnf}
+\end{table}
+
+
+\subsection{Audiencia objetivo}
+
+La aplicación está dirigida a usuarios de \textbf{14 a 25 años} que desean disfrutar de una experiencia de bolos en realidad virtual, ya sea de forma individual o competitiva con otros jugadores. Esta franja etaria fue seleccionada porque combina afinidad con tecnología VR, motivación por experiencias de juego competitivo y capacidad para adaptarse rápidamente a controles de movimiento. Para usuarios menores de 12 años, se recomienda supervisión de una persona adulta durante el uso del visor.
+
+\textbf{Roles en el sistema:}
+\begin{itemize}
+    \item \textbf{Jugador:} interactúa con la bola, lanza, observa su puntuación y compite por turnos.
+    \item \textbf{Sistema:} gestiona la física del juego, detecta pinos derribados, calcula puntuaciones y administra los turnos multijugador.
+    \item \textbf{Observador opcional:} persona que asiste a la sesión y puede ver la clasificación final.
+\end{itemize}
+
+\subsection{Especificación final de persona}
+
+\textbf{Persona principal: jugador casual de bolos en VR}
+
+La persona se define de manera neutral para representar a cualquier joven que desea disfrutar de una experiencia de bolos en realidad virtual, ya sea por primera vez o como jugador recurrente. Esta decisión evita estereotipos y mantiene el enfoque en la necesidad real: jugar bolos de forma entretenida, intuitiva y competitiva en un entorno virtual accesible.
+
+\begin{itemize}
+    \item \textbf{Nombre:} Alex
+    \item \textbf{Edad:} 18 años
+    \item \textbf{Ocupación:} estudiante universitario
+    \item \textbf{Experiencia previa en bolos:} ocasional (ha jugado en boleras reales pocas veces)
+    \item \textbf{Experiencia previa en VR:} limitada o nula
+    \item \textbf{Contexto:} Alex quiere probar una experiencia de bolos en VR con amigos. Le interesa que la mecánica de lanzamiento se sienta natural y que la puntuación sea fácil de entender durante la partida.
+\end{itemize}
+
+\textbf{Problemas principales:}
+\begin{itemize}
+    \item no está familiarizado con los controles de realidad virtual para lanzar objetos;
+    \item puede sentirse desorientado si la interfaz de puntuación es confusa o sobrecargada;
+    \item necesita que el turno y las reglas del juego sean evidentes sin leer manuales;
+    \item en modo multijugador, necesita saber claramente cuándo es su turno y cómo le va respecto a otros jugadores.
+\end{itemize}
+
+\textbf{Necesidades de diseño derivadas de la persona:}
+\begin{itemize}
+    \item controles de lanzamiento intuitivos que emulen el movimiento real de lanzar una bola;
+    \item indicadores claros del estado de la partida: turno actual, pinos restantes y puntuación;
+    \item retroalimentación visual y sonora inmediata tras cada lanzamiento;
+    \item interfaz de puntuación y clasificación legible y sin ambigüedades;
+    \item transición fluida entre turnos en modo multijugador.
+\end{itemize}
+
+\textbf{Objetivo de Alex:} disfrutar de una partida de bolos en VR que se sienta natural e inmersiva, entender su puntuación en todo momento y competir con otros jugadores de forma clara y entretenida.\\
+\textbf{Rol:} jugador principal del simulador.
+
+\subsection{Objetivo de la experiencia}
+
+El objetivo principal es ofrecer un entorno de realidad virtual donde el usuario juegue bolos mediante interacción directa con la bola virtual, viviendo una experiencia inmersiva con física realista, puntuación en tiempo real y soporte multijugador competitivo.
+
+\textbf{Objetivos específicos:}
+\begin{itemize}
+    \item permitir al usuario lanzar la bola de bolos de forma natural mediante controles de realidad virtual;
+    \item detectar y mostrar los pinos derribados con retroalimentación visual y sonora inmediata;
+    \item calcular y presentar la puntuación individual de cada jugador de forma clara durante la partida;
+    \item soportar partidas multijugador con gestión de turnos y clasificación final;
+    \item garantizar una experiencia inmersiva y consistente que motive al usuario a repetir la partida.
+\end{itemize}
+
+\subsection{Narrativa de la aplicación}
+
+El usuario ingresa a una pista de bolos virtual. El entorno es luminoso y reconocible: la pista se extiende frente al jugador, los diez pinos están alineados al fondo y la bola está disponible para ser tomada. El espacio comunica inmediatamente la acción esperada sin necesidad de instrucciones explícitas.
+
+El sistema funciona como árbitro digital: detecta los pinos derribados tras cada lanzamiento, actualiza la puntuación en tiempo real y gestiona el cambio de turno entre jugadores. Los paneles flotantes muestran el marcador y el estado de la partida sin interrumpir la inmersión.
+
+La narrativa no depende de diálogos ni personajes; se sostiene en la física del lanzamiento, el sonido de los pinos al caer y la visibilidad constante del marcador. Esta decisión mantiene al usuario enfocado en la acción principal: lanzar, derribar y superar a sus rivales.
+
+\subsection{Arco de la historia}
+
+\subsubsection*{Inicio}
+El usuario aparece frente a la pista de bolos virtual. Observa una pantalla de bienvenida con las opciones principales: iniciar partida, unirse a una sala multijugador y salir. Al iniciar, el entorno muestra la pista completa con los pinos en posición y la bola lista para ser tomada.
+
+\subsubsection*{Desarrollo}
+La partida se desarrolla por turnos. En cada turno, el jugador activo toma la bola, ajusta su posición y lanza hacia los pinos. El sistema detecta los pinos derribados, actualiza la puntuación y cede el turno al siguiente jugador. El marcador flotante mantiene visible el estado de la partida en todo momento. En modo multijugador, la sala permite que varios jugadores compitan en tiempo real, con la clasificación actualizada tras cada turno.
+
+\subsubsection*{Cierre}
+Al completar todos los turnos, el sistema muestra la pantalla de clasificación final con la puntuación individual de cada jugador y el ganador de la partida. Desde esta pantalla, los jugadores pueden iniciar una nueva partida o volver al menú principal.
+
+\subsection{Métrica HEART}
+
+El marco HEART (Rodden et al., 2010) permite evaluar la experiencia del usuario desde cinco dimensiones. En este proyecto se adapta al contexto de un simulador VR de bolos con modo multijugador.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash}p{2.8cm} >{\RaggedRight\arraybackslash}p{5.2cm} >{\RaggedRight\arraybackslash}X}
+\toprule
+\textbf{Dimensión} & \textbf{Cómo se medirá} & \textbf{Qué demuestra} \\
+\midrule
+Satisfacción & Encuesta breve posterior a la partida con escala de 1 a 5. & Permite conocer si la experiencia fue entretenida, inmersiva y motivadora. \\
+Compromiso & Registro de turnos completados y tiempo de permanencia en la partida. & Muestra si el usuario se mantuvo involucrado hasta el final de la partida. \\
+Adopción & Porcentaje de usuarios que realizan su primer lanzamiento sin ayuda externa. & Evalúa si los controles de lanzamiento son intuitivos para usuarios nuevos en VR. \\
+Retención & Comparación de puntuación entre una primera y segunda partida. & Indica si el usuario mejora su técnica de lanzamiento al repetir. \\
+Éxito de tarea & Número de pinos derribados por partida y porcentaje de lanzamientos efectivos. & Mide si el usuario logra interactuar correctamente con la mecánica central del juego. \\
+\bottomrule
+\end{tabularx}
+\caption{Métricas HEART adaptadas al simulador VR de bolos.}
+\label{tab:heart}
+\end{table}
+
+% ============================================================
+\section{Framework de diseño}
+% ============================================================
+
+El framework de diseño se organiza en torno a tres ejes articuladores: \textbf{(1) inmersión física en el lanzamiento}, \textbf{(2) visibilidad del estado del juego} y \textbf{(3) experiencia multijugador coherente}. Estos ejes conectan el problema del usuario con decisiones concretas de interfaz, interacción y retroalimentación.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash}p{3.4cm} >{\RaggedRight\arraybackslash}p{5.2cm} >{\RaggedRight\arraybackslash}X}
+\toprule
+\textbf{Eje de diseño} & \textbf{Decisión aplicada} & \textbf{Relación con IHC} \\
+\midrule
+Inmersión física en el lanzamiento & El usuario sujeta y lanza la bola mediante controles de movimiento VR que emulan el gesto real. & Refuerza las affordances: el movimiento del brazo comunica naturalmente la acción de lanzar. \\
+Inmersión física en el lanzamiento & La física de la bola y la caída de pinos responde de forma creíble al lanzamiento. & Reduce el \textit{Gulf of Evaluation}: el resultado es coherente con la acción realizada. \\
+Inmersión física en el lanzamiento & Efectos de sonido y ambientación sonora acompañan cada lanzamiento y derribo. & Fortalece el feedback multisensorial e incrementa la sensación de presencia. \\
+Visibilidad del estado del juego & El marcador flotante muestra la puntuación y el turno activo en todo momento. & Aplica visibilidad del sistema: el usuario siempre sabe cómo va la partida sin buscarlo. \\
+Visibilidad del estado del juego & La clasificación final presenta a todos los jugadores con sus puntuaciones ordenadas. & Reduce carga cognitiva al consolidar la información relevante en una sola pantalla. \\
+Experiencia multijugador coherente & El sistema gestiona el turno activo y notifica claramente al jugador que debe lanzar. & Previene errores de interacción: nadie actúa fuera de su turno por confusión. \\
+Experiencia multijugador coherente & La puntuación y el estado de la sala se mantienen consistentes para todos los participantes. & Apoya la consistencia y estándares (Nielsen, 1994) entre las vistas de cada jugador. \\
+\bottomrule
+\end{tabularx}
+\caption{Framework de diseño y relación con conceptos de Interacción Humano-Computador.}
+\label{tab:framework-diseno}
+\end{table}
+
+% ============================================================
+\section{Descripción del framework}
+% ============================================================
+
+\subsection*{Eje 1: Inmersión física en el lanzamiento}
+
+El primer eje responde a la propuesta central del proyecto: que el usuario sienta que está lanzando una bola de bolos real. Para lograrlo, el gesto de lanzamiento se mapea directamente al movimiento del brazo del jugador mediante los controladores VR. La bola responde a la velocidad y dirección del movimiento, produciendo trayectorias creíbles que impactan sobre los pinos con física simulada.
+
+Esta decisión se fundamenta en el principio de \textbf{affordances}: el usuario no necesita aprender un botón especial para lanzar; el propio gesto de soltar la bola con el brazo en movimiento es suficiente. Los efectos de sonido y la vibración del controlador refuerzan la sensación de impacto y hacen que cada lanzamiento se sienta distinto.
+
+\textbf{Motivación de diseño:} maximizar la sensación de presencia y hacer que la mecánica principal del juego sea intuitiva desde el primer intento.
+
+\subsection*{Eje 2: Visibilidad del estado del juego}
+
+El segundo eje asegura que el usuario siempre sepa cómo va la partida sin necesidad de buscar información. El marcador flotante, visible en todo momento desde la pista, muestra la puntuación actual, el turno activo y los pinos derribados en cada frame. Esta información se presenta de forma compacta para no saturar el campo visual.
+
+La pantalla de clasificación final consolida toda la información relevante: puntuación por jugador, posición en el ranking y ganador de la partida. Este diseño reduce la \textbf{carga cognitiva} (Sweller, 1988) al evitar que el usuario deba recordar puntuaciones anteriores o interpretar datos dispersos.
+
+\textbf{Motivación de diseño:} mantener al usuario enfocado en el juego, con toda la información necesaria disponible sin interrumpir la experiencia.
+
+\subsection*{Eje 3: Experiencia multijugador coherente}
+
+El tercer eje garantiza que la experiencia sea consistente para todos los participantes de una sala. El sistema gestiona el turno activo de forma explícita: notifica visualmente al jugador que debe lanzar y mantiene al resto en espera con el marcador actualizado. Esta gestión previene la confusión típica de los sistemas multijugador donde no queda claro quién actúa en cada momento.
+
+La consistencia visual entre las vistas de cada jugador (mismo marcador, mismos pinos, misma clasificación) aplica directamente el principio de \textbf{consistencia y estándares} de Nielsen (1994): el usuario no debe aprender reglas distintas según desde qué posición observe el juego.
+
+\textbf{Motivación de diseño:} que la experiencia competitiva sea justa, comprensible y motivadora para todos los jugadores conectados simultáneamente.
+
+\subsection*{Assets propuestos para implementación en Unity}
+
+\nota{Los assets listados corresponden a paquetes gratuitos de Unity Asset Store y a paquetes oficiales de Unity. Fueron seleccionados porque permiten construir el prototipo sin modelar desde cero: pista de bolos, bola, pinos, interacción VR, interfaz, música y sonidos. Su uso debe respetar la licencia de cada paquete.}
+
+\begin{longtable}{>{\RaggedRight\arraybackslash}p{3.2cm} >{\RaggedRight\arraybackslash}p{4.7cm} >{\RaggedRight\arraybackslash}p{6.4cm}}
+\toprule
+\textbf{Componente} & \textbf{Asset gratuito} & \textbf{Uso en el prototipo} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Componente} & \textbf{Asset gratuito} & \textbf{Uso en el prototipo} \\
+\midrule
+\endhead
+Entorno de bolera & \href{https://assetstore.unity.com/packages/3d/environments/bowling-alley-free-pack}{Bowling Alley Free Pack} & Construye la pista de bolos base: suelo, carriles, paredes y ambiente de bolera. \\
+Bola y pinos & \href{https://assetstore.unity.com/packages/3d/props/bowling-set-low-poly-free}{Bowling Set Low Poly Free} & Proporciona la bola y los diez pinos con física y colisionadores configurados. \\
+Interacción VR & \href{https://docs.unity3d.com/Packages/com.unity.xr.interaction.toolkit@3.0/manual/index.html}{XR Interaction Toolkit} & Base técnica para sujetar y lanzar la bola mediante controladores VR. \\
+Objetos manipulables & \href{https://docs.unity3d.com/Packages/com.unity.xr.interaction.toolkit@3.0/manual/xr-grab-interactable.html}{XR Grab Interactable} & Convierte la bola en un objeto que el usuario puede agarrar, apuntar y soltar. \\
+Configuración VR & \href{https://docs.unity3d.com/Packages/com.unity.xr.interaction.toolkit@3.0/manual/installation.html}{XR Interaction Toolkit Starter Assets} & Facilita la configuración inicial de controladores, acciones de entrada y pruebas VR. \\
+Botones de interfaz & \href{https://assetstore.unity.com/packages/2d/gui/icons/multicolored-gui-buttons-130935}{Multicolored GUI buttons} & Se usa en botones como iniciar partida, unirse a sala y volver al menú. \\
+Íconos de interfaz & \href{https://assetstore.unity.com/packages/2d/gui/icons/multicolored-icons-set-128419}{Multicolored Icons Set} & Representa estados como turno activo, puntuación, clasificación y fin de partida. \\
+Música de fondo & \href{https://assetstore.unity.com/packages/audio/music/free-casual-music-pack-242591}{Free Casual Music Pack} & Acompaña el menú y la partida para que la experiencia no se sienta vacía. \\
+Sonidos de UI & \href{https://assetstore.unity.com/packages/audio/sound-fx/free-ui-click-sound-pack-244644}{Free UI Click Sound Pack} & Agrega sonidos a botones, confirmación de turno y navegación por menús. \\
+Efectos de juego & \href{https://assetstore.unity.com/packages/audio/sound-fx/free-casual-game-sfx-pack-54116}{FREE Casual Game SFX Pack} & Sonidos de impacto de bola, derribo de pinos, pleno, spare y fin de partida. \\
+\bottomrule
+\caption{Assets gratuitos seleccionados para implementar el simulador VR de bolos.}
+\label{tab:assets-unity}
+\end{longtable}
+
+% ============================================================
+\section{Plan de diseño}
+% ============================================================
+
+\subsection*{¿Qué puede lograr el usuario?}
+
+Al completar una partida, el usuario habrá jugado una experiencia completa de bolos en VR: desde sujetar la bola y lanzarla hasta ver su puntuación final y la clasificación respecto a otros jugadores. La mecánica de lanzamiento, la detección de pinos y el marcador le permitirán entender y dominar la dinámica del juego progresivamente.
+
+\subsection*{¿Qué puede hacer dentro de la experiencia?}
+\begin{itemize}
+    \item iniciar una partida individual o crear/unirse a una sala multijugador;
+    \item sujetar la bola con los controles VR y lanzarla hacia los pinos;
+    \item observar en tiempo real qué pinos fueron derribados y su puntuación actualizada;
+    \item esperar su turno y ver la puntuación de otros jugadores durante la partida;
+    \item revisar la clasificación final al terminar la partida;
+    \item iniciar una nueva partida o volver al menú desde la pantalla de resultados.
+\end{itemize}
+
+\subsection*{Limitaciones de la experiencia}
+
+El simulador no reproduce sensación táctil de peso real de la bola ni retroalimentación háptica avanzada. La precisión del lanzamiento depende de la calidad de los controladores del visor. En esta versión la experiencia cubre una pista estándar de bolos; no incluye modos de juego alternativos ni personalización de bola o pista. Esta limitación es deliberada: acotar el alcance permite profundizar en la calidad de la mecánica principal y la experiencia multijugador.
+
+\subsection*{Nivel de presencia inmersiva}
+
+La presencia se sitúa en nivel \textbf{medio-alto}: el usuario está dentro de una bolera tridimensional, lanza la bola con movimiento físico real de su brazo y recibe retroalimentación multisensorial mediante efectos visuales, sonidos de impacto y marcadores flotantes. No hay sensaciones físicas de peso o vibración del suelo, pero el nivel alcanzado es suficiente para el objetivo de entretenimiento: que el lanzamiento se sienta natural e inmersivo.
+
+% ============================================================
+\section{Prototipo Digital}
+% ============================================================
+
+El prototipo digital se presenta mediante capturas de pantalla de alta fidelidad y un diagrama de flujo visual. En esta versión, las imágenes documentan los estados principales de la experiencia y muestran cómo el framework de diseño se traduce en pantallas concretas: menú, sala multijugador, partida activa, marcador, clasificación final y flujo de navegación.
+
+% -------------------------------------------------------
+\subsection*{Pantalla 1 --- Bienvenida}
+% -------------------------------------------------------
+
+La Figura~\ref{fig:bienvenida} muestra la pantalla inicial. El usuario encuentra el nombre del simulador y tres acciones principales: \textbf{Jugar (individual)}, \textbf{Multijugador} y \textbf{Salir}. El entorno de la bolera es visible de fondo, comunicando inmediatamente el contexto del juego.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{pantalla_bienvenida.png}
+    \caption{Pantalla de bienvenida con opciones de juego individual, multijugador y salida.}
+    \label{fig:bienvenida}
+\end{figure}
+
+% -------------------------------------------------------
+\subsection*{Pantalla 2 --- Sala multijugador}
+% -------------------------------------------------------
+
+La Figura~\ref{fig:simulador} muestra la pantalla de gestión de sala. El jugador puede crear una sala nueva o ingresar un código para unirse a una existente. Se listan los jugadores conectados y un botón de inicio disponible para el anfitrión cuando la sala está completa.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{pantalla_simulador.png}
+    \caption{Pantalla de sala multijugador con lista de jugadores conectados y opción de inicio.}
+    \label{fig:simulador}
+\end{figure}
+
+% -------------------------------------------------------
+\subsection*{Pantalla 3 --- Partida activa}
+% -------------------------------------------------------
+
+La Figura~\ref{fig:receta} muestra el entorno de juego durante una partida. La pista y los diez pinos son visibles frente al jugador. El marcador flotante indica el turno activo y la puntuación acumulada. La bola está disponible para ser tomada y lanzada.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{pantalla_receta.png}
+    \caption{Vista de la partida activa con pista, pinos, bola disponible y marcador flotante.}
+    \label{fig:receta}
+\end{figure}
+
+% -------------------------------------------------------
+\subsection*{Pantalla 4 --- Marcador en tiempo real}
+% -------------------------------------------------------
+
+La Figura~\ref{fig:ejecucion} muestra el panel de puntuación durante la partida. Se presentan las puntuaciones individuales de cada jugador por turno, los pinos derribados en el lanzamiento actual y el jugador cuyo turno está activo resaltado visualmente.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{pantalla_ejecucio.png}
+    \caption{Panel de puntuación en tiempo real con turno activo resaltado y puntajes por jugador.}
+    \label{fig:ejecucion}
+\end{figure}
+
+% -------------------------------------------------------
+\subsection*{Pantalla 5 --- Retroalimentación de lanzamiento}
+% -------------------------------------------------------
+
+La Figura~\ref{fig:error} muestra la respuesta visual tras un lanzamiento. El sistema indica cuántos pinos fueron derribados, actualiza la puntuación y señala si el jugador logró un pleno o spare. Si no derribó ninguno, aparece un mensaje neutral sin interrumpir la partida.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{pantalla_error.png}
+    \caption{Retroalimentación inmediata tras el lanzamiento: pinos derribados y actualización de puntuación.}
+    \label{fig:error}
+\end{figure}
+
+% -------------------------------------------------------
+\subsection*{Pantalla 6 --- Clasificación final}
+% -------------------------------------------------------
+
+Al finalizar todos los turnos, la aplicación muestra la pantalla de cierre (Figura~\ref{fig:completado}). El panel central presenta la clasificación de todos los jugadores ordenada por puntuación, destacando al ganador. Desde aquí se puede iniciar una nueva partida o volver al menú.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{pantalla_completado.png}
+    \caption{Clasificación final con puntuaciones ordenadas, ganador destacado y opciones de continuación.}
+    \label{fig:completado}
+\end{figure}
+
+% -------------------------------------------------------
+\subsection*{Flujo de navegación completo}
+% -------------------------------------------------------
+
+La Figura~\ref{fig:flujo} resume el flujo general del prototipo. El recorrido inicia en el menú principal, el jugador elige individual o multijugador, se desarrolla la partida por turnos y finaliza en la clasificación. El jugador puede repetir la partida o volver al menú desde cualquier pantalla de cierre.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{pantalla_flujo.png}
+    \caption{Diagrama de flujo del prototipo: menú, sala, partida por turnos, retroalimentación y clasificación final.}
+    \label{fig:flujo}
+\end{figure}
+
+\subsection*{Aspectos técnicos}
+
+\begin{itemize}
+    \item \textbf{Motor de implementación previsto:} Unity 3D.
+    \item \textbf{Lenguaje de programación:} C\# para la lógica de turnos, detección de pinos, cálculo de puntuación y gestión de sala multijugador.
+    \item \textbf{Framework VR:} XR Interaction Toolkit para sujetar y lanzar la bola mediante controladores de movimiento.
+    \item \textbf{Multijugador:} implementado dentro de Unity mediante sus servicios de conexión entre jugadores para sincronización de estado en tiempo real.
+    \item \textbf{Interfaz en escena:} canvas en \textit{world space}, de modo que el marcador y los paneles flotantes sean visibles dentro del entorno VR.
+    \item \textbf{Assets visuales:} pista de bolos, bola, pinos, botones, íconos, sonidos y música provenientes de paquetes gratuitos.
+\end{itemize}
+
+La decisión de usar XR Interaction Toolkit influye directamente en el diseño del lanzamiento: la bola debe tener un radio de agarre suficientemente generoso para que el usuario pueda tomarla sin precisión milimétrica. Si la detección de agarre es demasiado estricta, la interacción se vuelve frustrante antes del primer lanzamiento. Por ello, los colliders de agarre priorizan tolerancia y naturalidad sobre exactitud posicional.
+
+% ============================================================
+\section{Cronograma en formato Gantt}
+% ============================================================
+
+El cronograma se organiza en seis entregables, de acuerdo con las semanas y porcentajes establecidos en el proyecto. Cada fase incrementa el nivel de avance del prototipo del simulador VR de bolos, desde la construcción del entorno base hasta la presentación final con multijugador y clasificación completa.
+
+
+\begingroup
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+\setlength{\tabcolsep}{6pt}
+
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+
+\begin{longtable}{@{}L{0.8cm} L{2.5cm} L{1.2cm} L{8.0cm}@{}}
+\caption{Cronograma de implementación con requisitos funcionales y no funcionales distribuidos por entregable.} \label{tab:gantt} \\
+\toprule
+\textbf{Sem.} & \textbf{Entregable} & \textbf{Avance} & \textbf{Requisitos y actividades} \\
+\midrule
+\endfirsthead
+
+\multicolumn{4}{c}{\tablename\ \thetable\ -- \textit{Continuación}} \\[2pt]
+\toprule
+\textbf{Sem.} & \textbf{Entregable} & \textbf{Avance} & \textbf{Requisitos y actividades} \\
+\midrule
+\endhead
+
+\midrule \multicolumn{4}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+S11 & E1 -- Entorno base y acceso al juego & 15\% &
+\textbf{RF01} Acceso al entorno virtual de bolos.
+
+\textbf{RF02} Pista y pinos visibles en el entorno de juego.
+
+\textbf{RF03} Inicio de partida desde el menú.
+
+\textbf{RNF01} Interfaz comprensible para el usuario desde el primer contacto.
+
+\textbf{RNF02} Coherencia visual con la temática de bolos. \\
+\addlinespace
+
+S12 & E2 -- Interacción con la bola y lanzamiento & 35\% &
+\textbf{RF04} Sujeción de la bola mediante controles VR.
+
+\textbf{RF05} Lanzamiento de la bola hacia la pista.
+
+\textbf{RF06} Detección de interacción del usuario con objetos del entorno.
+
+\textbf{RNF03} Interacciones percibidas de forma natural.
+
+\textbf{RNF04} Experiencia que favorece la inmersión del jugador. \\
+\addlinespace
+
+S13 & E3 -- Detección de pinos y puntuación & 55\% &
+\textbf{RF07} Detección de pinos derribados tras cada lanzamiento.
+
+\textbf{RF08} Cálculo de puntuación por jugador.
+
+\textbf{RF09} Visualización de puntuación durante la partida.
+
+\textbf{RNF05} Información presentada de forma clara y fácil de interpretar. \\
+\addlinespace
+
+S14 & E4 -- Multijugador y gestión de turnos & 75\% &
+\textbf{RF10} Creación de sala multijugador.
+
+\textbf{RF11} Unión de múltiples jugadores a una sala.
+
+\textbf{RF12} Gestión del cambio de turno entre jugadores conectados.
+
+\textbf{RNF06} Experiencia consistente para todos los participantes.
+
+\textbf{RNF07} Interacción entre jugadores comprensible durante la partida. \\
+\addlinespace
+
+S15 & E5 -- Clasificación, integración y sonidos & 100\% &
+\textbf{RF13} Registro de puntuación individual de cada jugador.
+
+\textbf{RF14} Clasificación final al terminar la partida.
+
+\textbf{RF15} Integración de todas las funcionalidades en una experiencia única.
+
+\textbf{RF16} Sonidos de ambientación e inmersión.
+
+\textbf{RNF08} Uniformidad en la experiencia de uso.
+
+\textbf{RNF09} Experiencia adecuada para demostración académica. \\
+\addlinespace
+
+S16 & E6 -- Presentación final & --- &
+Integración final, video demostrativo, informe completo y exposición oral. \\
+
+\end{longtable}
+\endgroup
+
+\subsection*{Entregable 1 (15\%)}
+
+\subsubsection*{Implementación del entorno base e interacción inicial}
+
+El primer entregable sienta las bases técnicas de toda la experiencia: sin un entorno de bolera funcional y sin una bola que responda correctamente al usuario, ninguna capa de juego posterior tendría sentido. Por eso, antes de implementar detección de pinos o puntuación, el equipo dedicó esta fase a construir el entorno de la pista y el sistema de locomoción e interacción que cumpla con los estándares de comodidad exigidos por la plataforma Meta Quest~2.
+
+\textbf{Sistema de locomoción.}
+Para el desplazamiento del usuario dentro de la bolera integramos el componente
+\texttt{OVRPlayerController} del \textbf{Meta XR Core SDK v201.0.0} como raíz del
+rig de movimiento. Sobre este componente desarrollamos \texttt{LocomotionDisabler.cs},
+un script que en su método \texttt{Awake()} activa explícitamente las propiedades
+\texttt{EnableLinearMovement = true} y \texttt{EnableRotation = true}, asegurando
+que la locomoción esté disponible desde el primer frame. La jerarquía del rig en escena es:
+
+\begin{center}
+\texttt{OVRPlayerController → OVRCameraRig → TrackingSpace → ForwardDirection}
+\end{center}
+
+Con esta estructura el usuario se desplaza con el \textbf{joystick izquierdo} y gira
+la cámara con el \textbf{joystick derecho}, logrando un recorrido fluido acotado al área de la pista.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{img/camerarig.png}
+    \caption{Jerarquía del rig de locomoción en la Hierarchy de Unity y configuración
+    del script \texttt{LocomotionDisabler.cs} en el Inspector.}
+\end{figure}
+
+\textbf{Sistema de interacción y agarre de la bola.}
+El aspecto que más trabajo de investigación e iteración demandó en esta fase fue lograr que la bola de bolos pudiera sujetarse y lanzarse de forma natural. Para lograrlo integramos el módulo \textit{OVR Interaction SDK} (\texttt{com.meta.xr.sdk.interaction} v201.0.0) y desarrollamos dos piezas complementarias.
+
+La primera es \texttt{BallGrabbable.cs}, aplicado a la bola de bolos. Mediante los atributos \texttt{[RequireComponent(typeof(Rigidbody))]} y \texttt{[RequireComponent(typeof(OVRGrabbable))]} se garantiza que la bola tenga física real y sea reconocida por el sistema de agarre de Meta. En su método \texttt{Start()} el script registra la posición y rotación originales, y expone el método público \texttt{ResetToStart()}, que devuelve la bola a su posición inicial tras cada lanzamiento.
+
+La segunda pieza es \texttt{BowlingGrabSetup.cs}, una herramienta de editor accesible desde el menú \texttt{Tools > BowlingVR}. Esta utilidad automatiza en un solo clic la configuración completa de agarre de la bola: agrega y conecta los componentes necesarios (\texttt{Grabbable}, \texttt{GrabInteractable}, \texttt{HandGrabInteractable} y \texttt{Rigidbody}) y habilita los tipos de agarre \textit{Pinch} y \textit{Palm}.
+
+Gracias a esta arquitectura, el usuario puede sujetar y lanzar la bola tanto con los controladores Touch como mediante \textbf{hand tracking} con gestos naturales de puño, satisfaciendo RF04 de forma completa.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{img/handtracking.png}
+    \caption{Hand tracking activo sobre la bola de bolos. Los gestos Pinch y Palm son detectados mediante \texttt{HandGrabInteractable} a frecuencia HIGH.}
+\end{figure}
+
+% -------------------------------------------------------
+\subsubsection*{Entorno de la bolera y elementos del juego (RF01, RF02)}
+% -------------------------------------------------------
+
+El usuario interactúa con una pista de bolos virtual donde la bola y los diez pinos son los elementos principales. Esta elección refuerza las \textit{affordances} desde el primer segundo de la experiencia (Norman, 2013): el usuario comprende qué debe hacer porque el entorno comunica la acción esperada de forma natural.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{img/pisos.png}
+    \caption{Vista de la pista de bolos con los pinos en posición inicial y la bola disponible para ser tomada.}
+\end{figure}
+
+% -------------------------------------------------------
+\subsubsection*{Física de la bola, pinos y entorno}
+% -------------------------------------------------------
+
+\textit{Física de la bola y los pinos.}
+La bola fue configurada con \texttt{Rigidbody} ajustado para recrear el comportamiento físico esperado: masa, centro de gravedad y valores de \textit{drag} calibrados para una trayectoria de rodadura creíble. El modo de detección de colisiones \textbf{Continuous Dynamic} previene el efecto de \textit{tunneling} al lanzar la bola con velocidad. Los diez pinos tienen físicas independientes con \texttt{Rigidbody} y \textbf{Mesh Collider convex}, de modo que cada impacto produce un derribo realista y diferente según el ángulo de entrada.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{img/rigidbody.png}
+    \caption{Inspector mostrando la configuración de \texttt{Rigidbody} (Continuous Dynamic) y \texttt{OVRGrabbable} de la bola.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{img/meshcollider.png}
+    \caption{Mesh Collider convex aplicado a un pino. La geometría del collider sigue la forma real del modelo.}
+\end{figure}
+
+\textit{Entorno de bolera e inmersión.}
+El escenario fue construido sobre un asset pack de bolera seleccionado por su calidad visual y compatibilidad con Unity 2022 LTS. El entorno incluye la \textbf{pista de bolos}, los \textbf{carriles laterales} y el \textbf{fondo de la bolera}, creando un espacio reconocible que orienta al usuario hacia la acción desde el inicio.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{img/cocina-mesas.png}
+    \caption{Vista general de la pista de bolos con los pinos en posición y la bola al inicio del carril.}
+\end{figure}
+
+\textit{Validación técnica en dispositivo.}
+Para cerrar el entregable se generó una build de prueba compilada con Unity \textbf{2022.3.62f3 LTS} para arquitectura \textbf{arm64-v8a} (Android Min SDK 60, Horizon OS) e instalada en un dispositivo \textbf{Meta Quest~2}. La medición con el Performance HUD confirmó que el framerate se mantiene \textbf{por encima de los 72~FPS} incluso con todos los pinos físicos activos y el usuario desplazándose por la pista. Este resultado valida que el entregable cumple íntegramente con RF01, RF02, RF03, RNF01 y RNF02.
+
+El stack tecnológico completo empleado en este entregable se resume en la
+Tabla~\ref{tab:stack-e1}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{
+  >{\RaggedRight\arraybackslash}p{4.2cm}
+  >{\RaggedRight\arraybackslash}X}
+\toprule
+\textbf{Componente} & \textbf{Versión / Detalle} \\
+\midrule
+Motor & Unity 2022.3.62f3 LTS \\
+SDK XR & Meta XR All-in-One SDK v201.0.0 \\
+Interacción & Unity XR Interaction Toolkit v2.6.5 \\
+Estándar XR & OpenXR v1.14.3 \\
+Hand Tracking & Unity XR Hands v1.7.2 (frecuencia HIGH) \\
+Sistema de input & Unity Input System v1.14.0 \\
+Texto e interfaz & TextMesh Pro v3.0.7 \\
+Scripts propios &
+  \texttt{LocomotionDisabler.cs} (locomoción),
+  \texttt{BallGrabbable.cs} (física e interacción de la bola),
+  \texttt{GameManager.cs} (singleton de escena),
+  \texttt{BowlingGrabSetup.cs} (herramienta de editor) \\
+Assets de entorno &
+  Bowling Alley Free Pack,
+  Bowling Set Low Poly Free,
+  FREE Casual Game SFX Pack \\
+Control de versiones &
+  Unity Version Control (Plastic SCM Cloud),
+  branch \texttt{/main}, HEAD: \texttt{cs:11} \\
+Build target & Android arm64-v8a · Meta Quest~2 \\
+\bottomrule
+\end{tabularx}
+\caption{Stack tecnológico implementado en el Entregable~1.}
+\label{tab:stack-e1}
+\end{table}
+
+El Entregable~1 cumple al 100\% con los compromisos definidos en el cronograma para la Semana~11. Se entregó el entorno base de la bolera con la pista y los pinos visibles (RF01, RF02), inicio de partida desde el menú (RF03), interfaz comprensible (RNF01) y coherencia visual con la temática de bolos (RNF02). El proyecto se encuentra disponible y actualizado en Unity Version Control, branch \texttt{/main}, changeset \texttt{cs:11}, listo para extenderse hacia la interacción con la bola comprometida en el Entregable~2.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{img/equipos.png}
+    \caption{Equipo de trabajo durante el desarrollo del Entregable~1.}
+\end{figure}
+
+Respecto a la disponibilidad del proyecto, el repositorio se encuentra alojado íntegramente en \textbf{Unity Version Control} (Plastic SCM Cloud) bajo el identificador \texttt{Proyecto\_IHC\_bolos/Proyecto\_IHC\_bolos}, branch \texttt{/main}. Al momento de este entregable el historial registra \textbf{11 changesets} con todos los avances de la fase: escena base, configuración de físicas, sistema de locomoción, interacción con hand tracking y ajustes de colliders. El changeset más reciente (\texttt{cs:11}) refleja el estado final y revisado de la escena principal \texttt{bowling\_project.unity}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{img/git.png}
+    \caption{Historial de changesets en Unity Version Control para el proyecto de bolos VR.}
+\end{figure}
+
+
+
+\section*{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+% ============================================================
+
+\apaRef{Conrad, M., Kablitz, D., \& Schumann, S. (2024). Learning effectiveness of immersive virtual reality in education and training: A systematic review of findings. \textit{Computers \& Education: X Reality, 4}, 100053. \href{https://doi.org/10.1016/j.cexr.2024.100053}{https://doi.org/10.1016/j.cexr.2024.100053}}
+
+\apaRef{Resolution Games. (2021). \textit{Bowling VR} [Videojuego]. Meta Quest Store. \url{https://www.meta.com/experiences/bowling-vr/}}
+
+\apaRef{LaViola, J. J., Kruijff, E., McMahan, R. P., Bowman, D. A., \& Poupyrev, I. (2017). \textit{3D user interfaces: Theory and practice} (2nd ed.). Addison-Wesley.}
+
+\apaRef{Nielsen, J. (1994). \textit{Usability engineering}. Morgan Kaufmann.}
+
+\apaRef{Norman, D. A. (2013). \textit{The design of everyday things} (Revised and expanded ed.). Basic Books.}
+
+\apaRef{Rodden, K., Hutchinson, H., \& Fu, X. (2010). Measuring the user experience on a large scale: User-centered metrics for web applications. \textit{Proceedings of CHI 2010}, 2395--2398.}
+
+\apaRef{Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. \textit{Cognitive Science, 12}(2), 257--285.}
+
+\apaRef{Unity Technologies. (2026). \textit{XR Grab Interactable}. Unity XR Interaction Toolkit. Consultado el 8 de mayo de 2026, de \url{https://docs.unity3d.com/Packages/com.unity.xr.interaction.toolkit@3.5/manual/xr-grab-interactable.html}}
+
+\apaRef{Unity Asset Store. (2026). \textit{Free Kitchen -- Cabinets and Equipment}. Consultado el 8 de mayo de 2026, de \url{https://assetstore.unity.com/packages/3d/props/interior/free-kitchen-cabinets-and-equipment-245554}}
+
+\apaRef{Unity Asset Store. (2026). \textit{Toony Kitchen \& Ingredients Model FREE}. Consultado el 8 de mayo de 2026, de \url{https://assetstore.unity.com/packages/3d/props/toony-kitchen-ingredients-model-free-301805}}
+
+\apaRef{Unity Asset Store. (2026). \textit{Realistic toaster}. Consultado el 8 de mayo de 2026, de \url{https://assetstore.unity.com/packages/3d/props/electronics/realistic-toaster-207649}}
+
+\apaRef{Unity Asset Store. (2026). \textit{Stylized Cartoony Sandwich}. Consultado el 8 de mayo de 2026, de \url{https://assetstore.unity.com/packages/3d/props/food/stylized-cartoony-sandwich-102301}}
+
+\apaRef{Unity Asset Store. (2026). \textit{FREE Casual Food Pack -- Mobile/VR}. Consultado el 8 de mayo de 2026, de \url{https://assetstore.unity.com/packages/3d/props/food/free-casual-food-pack-mobile-vr-85884}}
+
+\apaRef{Unity Asset Store. (2026). \textit{Free Casual Music Pack}. Consultado el 8 de mayo de 2026, de \url{https://assetstore.unity.com/packages/audio/music/free-casual-music-pack-242591}}
+
+\apaRef{Unity Asset Store. (2026). \textit{Free UI Click Sound Pack}. Consultado el 8 de mayo de 2026, de \url{https://assetstore.unity.com/packages/audio/sound-fx/free-ui-click-sound-pack-244644}}
+
+\newpage
+\section*{Anexo A. Checklist de cumplimiento de la rúbrica}
+\addcontentsline{toc}{section}{Anexo A. Checklist de cumplimiento de la rúbrica}
+
+\begin{longtable}{>{\RaggedRight\arraybackslash}p{6.6cm} >{\RaggedRight\arraybackslash}p{2.8cm} >{\RaggedRight\arraybackslash}p{3.8cm}}
+\toprule
+\textbf{Requisito solicitado} & \textbf{Estado} & \textbf{Ubicación} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Requisito solicitado} & \textbf{Estado} & \textbf{Ubicación} \\
+\midrule
+\endhead
+Antecedentes en máximo dos párrafos & Cumplido & Sección 1 \\
+Trabajo relacionado y bibliografía & Cumplido & Sección 1 y referencias \\
+Requisitos funcionales y no funcionales fundamentados & Cumplido & Secciones 2.1 y 2.2 \\
+Audiencia, persona y roles & Cumplido & Secciones 2.3 y 2.4 \\
+Objetivo, narrativa y arco de la historia & Cumplido & Secciones 2.5, 2.6 y 2.7 \\
+Métrica HEART & Cumplido & Sección 2.8 \\
+Framework con conceptos de IHC & Cumplido & Secciones 3 y 4 \\
+Plan de diseño: logros, acciones, límites y presencia & Cumplido & Sección 5 \\
+Prototipo digital con capturas & Cumplido & Sección 6 \\
+Flujo de navegación con imagen & Cumplido & Figura~\ref{fig:flujo} \\
+Aspectos técnicos de implementación & Cumplido & Sección 6 \\
+Cronograma en formato Gantt & Cumplido & Sección 7 \\
+\bottomrule
+\caption{Checklist de cumplimiento del Hito 1.}
+\label{tab:checklist}
+\end{longtable}
+
+\end{document}

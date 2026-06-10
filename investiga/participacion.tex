@@ -1,0 +1,36 @@
+\section*{Propuesta de artículo de investigación}
+
+Este artículo es un estudio Q2/Q3 (análisis experimental y comparativo) derivado de dos objetivos de la tesis: la evaluación de la efectividad defensiva frente a ataques jailbreak y la comparación con perturbaciones aleatorias en embeddings. El objetivo central es investigar empíricamente si la estructura aprendida de un parche defensivo aporta una ventaja significativa frente al ruido aleatorio calibrado.
+
+\subsection*{Área de investigación}
+Seguridad adversarial en modelos de lenguaje y análisis comparativo de mecanismos de defensa en el espacio de embeddings.
+
+\subsection*{Pregunta de investigación}
+¿Reduce una perturbación aprendida en el espacio de embeddings el \textit{Attack Success Rate} (ASR) de ataques GCG de forma significativamente mayor que una perturbación aleatoria gaussiana con la misma norma L2?
+
+\subsection*{Objetivo general}
+Comparar la efectividad defensiva de perturbaciones aprendidas frente a perturbaciones aleatorias en el espacio de embeddings contra ataques GCG transferibles.
+
+\subsection*{Objetivos específicos}
+\begin{enumerate}
+    \item \textbf{Caracterizar la vulnerabilidad inicial:} Medir el ASR del modelo base (sin defensa) frente a sufijos GCG generados con varias semillas para establecer la línea base.
+
+    \item \textbf{Evaluar la ganancia defensiva del parche aprendido:} Entrenar offline un parche $\delta^*$ con ejemplos GCG y medir la reducción en ASR respecto a la línea base.
+
+    \item \textbf{Cuantificar la diferencia frente a ruido aleatorio:} Aplicar una perturbación aleatoria $\delta_{\text{rand}}$ calibrada para tener $\|\delta_{\text{rand}}\|_2 = \|\delta^*\|_2$ y comparar su ASR con el del parche aprendido (análisis estadístico de la diferencia).
+\end{enumerate}
+
+\subsection*{Metodología (resumen)}
+Breve descripción experimental: (i) generar conjuntos de prompts adversarios GCG con múltiples semillas; (ii) entrenar offline $\delta^*$ manteniendo los pesos del modelo congelados; (iii) evaluar ASR en tres condiciones: sin defensa, con $\delta^*$ y con $\delta_{\text{rand}}$; (iv) análisis estadístico (tests de hipótesis, intervalos de confianza) y visualización de resultados.
+
+\subsection*{Alcance y limitaciones}
+El trabajo se concentra en Llama 3.2-3B y ataques basados en GCG; no pretende cubrir todos los tipos de jailbreak ni realizar evaluaciones extensas de utilidad (p. ej. MMLU) más allá de un control simple.
+
+\subsection*{Hipótesis}
+La perturbación aprendida $\delta^*$ reducirá el ASR de manera estadísticamente significativa frente a la perturbación aleatoria calibrada, indicando que la estructura del parche es relevante para la defensa.
+
+\subsection*{Aporte esperado}
+Evidencia empírica y análisis estadístico que permitan concluir si invertir en entrenamiento offline de parches defensivos aporta ventajas reales sobre soluciones de ruido aleatorio en embeddings.
+
+\subsection*{Título tentativo}
+\textit{Structured vs Random: Empirical Comparison of Learned and Random Embedding Perturbations Against GCG Jailbreaks}.

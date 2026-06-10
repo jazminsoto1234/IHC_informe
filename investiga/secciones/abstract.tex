@@ -1,0 +1,10 @@
+\customchapter{ABSTRACT} 
+
+\begin{center}
+\large \vspace{-1.5cm} \textbf{SmoothPatch: Efficient Adversarial Defense in Embedding Space Against Jailbreak Attacks on LLMs}
+\end{center}
+Large Language Models (LLMs) are vulnerable to jailbreak attacks that trigger the generation of harmful content. Current defenses face an unresolved structural tension: methods that avoid inference overhead require expensive training processes, while those that do not modify model parameters impose a high computational load on every query. To address this issue, this project proposes the design and implementation of SmoothPatch, an adversarial defense mechanism operating in the continuous vector space of embeddings. The methodology involves the offline training of a static vector patch using adversarial examples generated via Greedy Coordinate Gradient (GCG), which is then applied statically to the internal representations of a model (Llama 3.2-3B) during inference, without altering its original weights. As a result, SmoothPatch is expected to significantly reduce the Attack Success Rate (ASR) while maintaining minimal impact on the model's general utility, evaluated through the MMLU benchmark. These findings will confirm the viability of utilizing the embedding space as an efficient domain to establish robust defenses, achieving an unprecedented balance between operational cost and security during inference.
+
+\noindent \textbf{Keywords:}\\
+\noindent Large Language Models (LLMs); Jailbreak; Adversarial Attacks; Embedding Space; SmoothPatch.
+

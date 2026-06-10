@@ -1,0 +1,313 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\geometry{margin=2.2cm}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue
+}
+
+\title{\textbf{Lista de Assets Gratuitos para el Prototipo VR}\\
+\large Simulador VR de Cocina Segura: Sándwich Clásico}
+\author{Proyecto de Realidad Virtual}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section*{Idea general del proyecto}
+
+El proyecto consiste en desarrollar un prototipo de realidad virtual llamado
+\textbf{Simulador VR de Cocina Segura}, donde el usuario prepara un
+\textbf{sándwich clásico} siguiendo una guía paso a paso dentro de una cocina virtual.
+
+La experiencia incluye selección de ingredientes, preparación, tostado del pan,
+armado del sándwich, limpieza del área y una pantalla final con puntaje,
+tiempo, estrellas y retroalimentación.
+
+\section*{Flujo principal del prototipo}
+
+\begin{enumerate}
+    \item Pantalla de inicio.
+    \item Selección de receta.
+    \item Selección de ingredientes.
+    \item Preparación de ingredientes.
+    \item Tostado del pan.
+    \item Armado del sándwich.
+    \item Servir y limpiar.
+    \item Pantalla final con puntaje.
+\end{enumerate}
+
+\section*{Assets gratuitos necesarios}
+
+\renewcommand{\arraystretch}{1.35}
+
+\begin{longtable}{|p{0.8cm}|p{3.2cm}|p{4.2cm}|p{5.2cm}|p{2.2cm}|}
+\hline
+\textbf{N.} & \textbf{Categoría} & \textbf{Asset gratuito} & \textbf{Uso en el proyecto} & \textbf{Prioridad} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{N.} & \textbf{Categoría} & \textbf{Asset gratuito} & \textbf{Uso en el proyecto} & \textbf{Prioridad} \\
+\hline
+\endhead
+
+1 & Cocina / ambiente &
+\href{https://assetstore.unity.com/packages/3d/props/interior/free-kitchen-cabinets-and-equipment-245554}{Free Kitchen - Cabinets and Equipment} &
+Sirve como base principal del escenario: gabinetes, refrigeradora, cocina, muebles y ambiente de cocina. &
+Obligatorio \\
+\hline
+
+2 & Cocina / objetos &
+\href{https://assetstore.unity.com/packages/3d/props/interior/kitchen-props-free-80208}{Kitchen Props Free} &
+Agrega objetos de cocina para decorar y hacer más realista el espacio: recipientes, utensilios y props de mesa. &
+Obligatorio \\
+\hline
+
+3 & Estilo visual cartoon &
+\href{https://assetstore.unity.com/packages/3d/props/toony-kitchen-ingredients-model-free-301805}{Toony Kitchen \& Ingredients Model FREE} &
+Aporta el estilo visual cartoon/stylized parecido a las imágenes de referencia. También ayuda con ingredientes y objetos de cocina. &
+Obligatorio \\
+\hline
+
+4 & Electrodoméstico &
+\href{https://assetstore.unity.com/packages/3d/props/electronics/realistic-toaster-207649}{Realistic toaster} &
+Se usa en el paso ``Tostar el pan''. El usuario puede colocar el pan cerca de la tostadora y activar el paso. &
+Obligatorio \\
+\hline
+
+5 & Comida / sándwich &
+\href{https://assetstore.unity.com/packages/3d/props/food/stylized-cartoony-sandwich-102301}{Stylized Cartoony Sandwich} &
+Sirve para mostrar el sándwich final armado y reforzar visualmente el objetivo de la receta. &
+Obligatorio \\
+\hline
+
+6 & Comida / ingredientes &
+\href{https://assetstore.unity.com/packages/3d/props/food/free-casual-food-pack-mobile-vr-85884}{FREE Casual Food Pack - Mobile/VR} &
+Pack de comida optimizado para Mobile/VR. Puede usarse para ingredientes, decoración y objetos interactivos. &
+Obligatorio \\
+\hline
+
+7 & Comida / ingredientes &
+\href{https://assetstore.unity.com/packages/3d/props/food/low-poly-food-lite-258693}{Low Poly Food Lite} &
+Sirve para completar ingredientes como vegetales, frutas o elementos extra para futuras recetas. &
+Recomendado \\
+\hline
+
+8 & Comida / extras &
+\href{https://assetstore.unity.com/packages/3d/props/food/food-pack-low-poly-assets-323950}{Food Pack - Low Poly Assets} &
+Permite agregar más comida low poly al escenario, como botellas, hamburguesas, bebidas o elementos decorativos. &
+Recomendado \\
+\hline
+
+9 & Supermercado / productos &
+\href{https://assetstore.unity.com/packages/3d/props/food/cute-supermarket-lite-302941}{Cute Supermarket Lite} &
+Útil para agregar productos tipo supermercado, envases, frutas y objetos que pueden aparecer en la selección de ingredientes. &
+Opcional \\
+\hline
+
+10 & Comida / decoración &
+\href{https://assetstore.unity.com/packages/3d/props/food/rpg-food-drinks-pack-121067}{RPG Food \& Drinks Pack} &
+Puede servir para decorar la cocina o ampliar el prototipo con nuevas recetas en el futuro. &
+Opcional \\
+\hline
+
+11 & VR / interacción &
+\href{https://docs.unity3d.com/Packages/com.unity.xr.interaction.toolkit@3.0/manual/index.html}{XR Interaction Toolkit} &
+Paquete principal para agarrar objetos, interactuar con UI en 3D, usar rayos de interacción y trabajar con VR. &
+Obligatorio \\
+\hline
+
+12 & VR / configuración &
+\href{https://docs.unity3d.com/Packages/com.unity.xr.interaction.toolkit@3.0/manual/installation.html}{XR Interaction Toolkit Starter Assets} &
+Contiene configuraciones iniciales, acciones de input y presets para empezar más rápido con VR. &
+Obligatorio \\
+\hline
+
+13 & VR / kit inicial &
+\href{https://assetstore.unity.com/packages/tools/game-toolkits/xr-interaction-toolkit-starter-kit-170222}{XR Interaction ToolKit Starter Kit} &
+Kit adicional gratuito que puede ayudar con manos, controladores, interacción y configuración inicial. &
+Recomendado \\
+\hline
+
+14 & UI / botones &
+\href{https://assetstore.unity.com/packages/2d/gui/icons/multicolored-gui-buttons-130935}{Multicolored GUI buttons} &
+Botones para ``Iniciar'', ``Repetir receta'', ``Ver pista'', ``Volver al menú'' y otras acciones. &
+Obligatorio \\
+\hline
+
+15 & UI / botones &
+\href{https://assetstore.unity.com/packages/2d/gui/buttons-set-211824}{Buttons Set} &
+Botones alternativos para mejorar el menú y las pantallas de confirmación. &
+Recomendado \\
+\hline
+
+16 & UI / botones &
+\href{https://assetstore.unity.com/packages/2d/gui/icons/game-gui-buttons-96277}{Game GUI Buttons} &
+Botones de estilo juego para menú principal, selección de receta y pantalla final. &
+Opcional \\
+\hline
+
+17 & UI / íconos &
+\href{https://assetstore.unity.com/packages/2d/gui/icons/multicolored-icons-set-128419}{Multicolored Icons Set} &
+Íconos para check, error, tiempo, trofeo, seguridad, estrellas, ayuda y estado de progreso. &
+Obligatorio \\
+\hline
+
+18 & UI / restaurante &
+\href{https://assetstore.unity.com/packages/2d/textures-materials/2d-restaurant-bundle-99597}{2D Restaurant Bundle} &
+Íconos y elementos visuales relacionados con comida, restaurante, ingredientes y cocina. &
+Recomendado \\
+\hline
+
+19 & Audio / música &
+\href{https://assetstore.unity.com/packages/audio/music/free-casual-music-pack-242591}{Free Casual Music Pack} &
+Música de fondo para el menú y la experiencia de cocina. Ayuda a que el prototipo no se sienta vacío. &
+Obligatorio \\
+\hline
+
+20 & Audio / botones &
+\href{https://assetstore.unity.com/packages/audio/sound-fx/free-ui-click-sound-pack-244644}{Free UI Click Sound Pack} &
+Sonidos para botones, selección de opciones, confirmar pasos y volver al menú. &
+Obligatorio \\
+\hline
+
+21 & Audio / efectos &
+\href{https://assetstore.unity.com/packages/audio/sound-fx/free-casual-game-sfx-pack-54116}{FREE Casual Game SFX Pack} &
+Sonidos para acierto, error, completar paso, obtener estrellas y finalizar la receta. &
+Obligatorio \\
+\hline
+
+22 & Animaciones &
+\href{https://assetstore.unity.com/packages/3d/animations/free-cooking-animations-318012}{Free Cooking Animations} &
+Puede usarse si se agrega un personaje guía, chef virtual o animaciones relacionadas con cocina. &
+Opcional \\
+\hline
+
+\end{longtable}
+
+\section*{Assets mínimos para una primera versión funcional}
+
+Para no llenar el proyecto con demasiadas carpetas, se recomienda empezar solo con estos assets:
+
+\begin{enumerate}
+    \item Free Kitchen - Cabinets and Equipment.
+    \item Kitchen Props Free.
+    \item Toony Kitchen \& Ingredients Model FREE.
+    \item Realistic toaster.
+    \item Stylized Cartoony Sandwich.
+    \item FREE Casual Food Pack - Mobile/VR.
+    \item XR Interaction Toolkit.
+    \item XR Interaction Toolkit Starter Assets.
+    \item Multicolored GUI buttons.
+    \item Multicolored Icons Set.
+    \item Free Casual Music Pack.
+    \item Free UI Click Sound Pack.
+    \item FREE Casual Game SFX Pack.
+\end{enumerate}
+
+Con esta lista mínima ya se puede construir una versión funcional del prototipo:
+escenario, ingredientes, interacción VR, UI flotante, sonidos, música y retroalimentación.
+
+\section*{Organización recomendada en Unity}
+
+Para mantener el proyecto ordenado, se recomienda crear estas carpetas dentro de \texttt{Assets}:
+
+\begin{verbatim}
+Assets/
+ ├── _Project/
+ │   ├── Scenes/
+ │   ├── Scripts/
+ │   ├── Prefabs/
+ │   ├── Materials/
+ │   ├── UI/
+ │   ├── Audio/
+ │   ├── XR/
+ │   └── Recipes/
+ ├── ImportedAssets/
+ │   ├── Kitchen/
+ │   ├── Food/
+ │   ├── UI_Packs/
+ │   └── Audio_Packs/
+\end{verbatim}
+
+\section*{Relación entre assets y escenas del prototipo}
+
+\begin{longtable}{|p{4cm}|p{6cm}|p{5cm}|}
+\hline
+\textbf{Escena o pantalla} & \textbf{Assets usados} & \textbf{Resultado esperado} \\
+\hline
+Pantalla de inicio &
+Multicolored GUI buttons, Game GUI Buttons, Free Casual Music Pack &
+Menú inicial con música y botones claros. \\
+\hline
+
+Selección de receta &
+2D Restaurant Bundle, Multicolored Icons Set, Buttons Set &
+Pantalla para elegir ``Sándwich clásico''. \\
+\hline
+
+Cocina principal &
+Free Kitchen - Cabinets and Equipment, Kitchen Props Free, Toony Kitchen \& Ingredients Model FREE &
+Ambiente de cocina completo y visualmente atractivo. \\
+\hline
+
+Seleccionar ingredientes &
+FREE Casual Food Pack, Low Poly Food Lite, Stylized Cartoony Sandwich &
+Mesa con pan, queso, tomate, lechuga y otros ingredientes. \\
+\hline
+
+Tostar el pan &
+Realistic toaster, XR Interaction Toolkit, UI Click Sound Pack &
+El usuario coloca el pan y recibe feedback del paso. \\
+\hline
+
+Armar sándwich &
+Stylized Cartoony Sandwich, Toony Kitchen \& Ingredients Model FREE, XR Grab Interactable &
+El usuario arma el sándwich colocando capas en orden. \\
+\hline
+
+Pantalla de error &
+Multicolored Icons Set, Free UI Click Sound Pack, Casual Game SFX Pack &
+Mensaje de error, botones de reintento y pista. \\
+\hline
+
+Pantalla final &
+Multicolored Icons Set, Game GUI Buttons, Casual Game SFX Pack &
+Muestra estrellas, puntaje, tiempo y pasos completados. \\
+\hline
+
+\end{longtable}
+
+\section*{Mecánicas principales que se deben implementar}
+
+\begin{enumerate}
+    \item \textbf{Agarrar objetos:} usar \texttt{XR Grab Interactable} para pan, queso, tomate, lechuga, plato y otros elementos.
+    \item \textbf{Detectar zonas correctas:} usar colliders como zonas de validación.
+    \item \textbf{Validar el orden de pasos:} no permitir armar el sándwich antes de seleccionar y preparar ingredientes.
+    \item \textbf{Mostrar feedback:} usar paneles flotantes en \texttt{World Space Canvas}.
+    \item \textbf{Sonidos:} reproducir sonido de botón, acierto, error y receta completada.
+    \item \textbf{Puntaje:} calcular puntos según tiempo, errores y pasos completados.
+    \item \textbf{Pantalla final:} mostrar estrellas, tiempo total, ingredientes correctos y porcentaje de seguridad.
+\end{enumerate}
+
+\section*{Conclusión}
+
+Estos assets gratuitos permiten construir una primera versión completa del
+\textbf{Simulador VR de Cocina Segura}. La idea no depende de crear modelos 3D desde cero,
+sino de integrar assets gratuitos, interacción VR, UI flotante, sonidos y lógica de pasos.
+Esto hace que el prototipo sea alcanzable y presentable para una entrega académica.
+
+\end{document}

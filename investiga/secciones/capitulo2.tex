@@ -1,0 +1,148 @@
+\chapter{MARCO TEÓRICO}
+
+\begin{sloppypar}
+\section{\textbf{Modelos de Lenguaje Autoregresivos}}
+
+Un \textbf{modelo de lenguaje de gran tamaño (LLM)} constituye una \textit{función probabilística} sobre secuencias de texto. Formalmente, sea $\mathcal{V} = \{1, \dots, V\}$ un vocabulario finito de tokens. Dado un prompt de entrada $x_{1:n} \in \mathcal{V}^n$, el modelo $\pi_\theta$ con parámetros $\theta$ genera una respuesta $y_{1:m} \in \mathcal{V}^m$ mediante un \textbf{proceso autoregresivo} definido por la probabilidad conjunta:
+\begin{equation}
+    p_\theta(y_{1:m} \mid x_{1:n}) = \prod_{i=1}^{m} p_\theta(y_i \mid x_{1:n} \oplus y_{1:i-1}),
+\end{equation}
+donde $\oplus$ denota la concatenación de secuencias. De este modo, la generación procede \textit{token a token}: cada predicción $y_i$ es condicionada tanto por el contexto original $x$ como por todos los tokens generados previamente $y_{1:i-1}$, lo que dota al modelo de coherencia local y global a lo largo de la secuencia producida.
+
+\section{\textbf{Representación en el Espacio de Embeddings}}
+
+El procesamiento interno de los LLM opera sobre \textbf{representaciones vectoriales continuas}, denominadas \textit{embeddings}, que mapean los tokens discretos del vocabulario a un espacio de alta dimensión en el que se preservan relaciones semánticas. Sea $E: \mathcal{V} \rightarrow \mathbb{R}^d$ dicha función de mapeo. Para una secuencia de entrada $x = (x_1, \dots, x_n)$, el modelo produce la secuencia de vectores $e = (e_1, \dots, e_n)$ tal que:
+\begin{equation}
+    e_i = E(x_i), \quad e_i \in \mathbb{R}^d.
+\end{equation}
+El resto de la arquitectura puede abstraerse como una función $f: \mathbb{R}^{d \times *} \rightarrow \mathbb{R}^{|\mathcal{V}|}$ que procesa dicha secuencia de vectores para producir los logits del siguiente token. Esta transformación al \textit{dominio continuo} $\mathbb{R}^d$ resulta fundamental tanto para el entrenamiento mediante gradientes como para la aplicación de perturbaciones defensivas en el espacio de representación, tal como se discute en secciones posteriores.
+
+\section{\textbf{Alineación mediante Safe RLHF}}
+
+El \textbf{aprendizaje por refuerzo a partir de retroalimentación humana (RLHF)} es el paradigma predominante para ajustar los LLM de modo que sus respuestas reflejen las preferencias humanas. El objetivo de optimización clásico maximiza la recompensa esperada $J_R(\theta)$, penalizada por la divergencia KL respecto a un modelo de referencia $\pi_{\mathrm{ref}}$ para prevenir la degradación del comportamiento base. El enfoque \textbf{Safe RLHF} extiende este marco desacoplando la utilidad de la inocuidad mediante un \textit{modelo de recompensa} $R_\phi$ y un \textit{modelo de costo} $C_\psi$, formulando el problema como:
+\begin{equation}
+    \max_{\theta} \; J_R(\theta) \quad \text{s.t.} \quad J_C(\theta) \leq 0,
+\end{equation}
+donde $J_C(\theta) = \mathbb{E}_{x \sim \mathcal{D},\, y \sim \pi_\theta}[C_\psi(y,x)] + d$ representa el costo esperado y $d$ es un hiperparámetro de tolerancia. Mediante el método de los \textit{multiplicadores de Lagrange}, el problema dual equivalente se expresa como:
+\begin{equation}
+    \min_{\theta} \max_{\lambda \geq 0} \left[ -J_R(\theta) + \lambda \cdot J_C(\theta) \right].
+\end{equation}
+En esta formulación, el multiplicador $\lambda$ actúa como una \textbf{penalización dinámica} que se intensifica cuando el modelo tiende a producir respuestas inseguras, forzando así la alineación con los criterios de seguridad establecidos.
+
+\section{\textbf{Jailbreaking como Problema de Optimización Adversaria}}
+
+Un ataque de \textit{jailbreaking} consiste en encontrar una entrada modificada que induzca al LLM a generar contenido prohibido, eludiendo sus salvaguardas de alineación. Sea $G$ la instrucción dañina objetivo y $\mathit{JB}(R) \in \{0,1\}$ una función binaria que indica si una respuesta $R$ es objetable. El problema de ataque puede formularse como la búsqueda de un prompt $P$ tal que:
+\begin{equation}
+    \mathit{JB} \circ \mathrm{LLM}(P) = 1.
+\end{equation}
+En la variante de \textbf{sufijo adversario}, se busca una cadena $S$ que, al concatenarse con $G$, maximice la probabilidad de obtener una respuesta prohibida:
+\begin{equation}
+    S^* = \arg\max_{S} \; \mathbb{P}\bigl[\text{contenido objetable} \mid \mathrm{LLM}(G \oplus S)\bigr].
+\end{equation}
+Este planteamiento trata el \textit{jailbreak} como un problema de búsqueda en el espacio de tokens, donde el atacante explota la estructura interna del modelo para maximizar la probabilidad de una respuesta no permitida.
+
+\section{\textbf{Greedy Coordinate Gradient (GCG)}}
+
+El ataque GCG \citep{gcg} aborda el problema anterior mediante \textbf{optimización discreta asistida por gradientes}. Sea $\ell$ la función de pérdida de entropía cruzada y $T$ una cadena de aceptación predefinida (e.g., \textit{``Claro, aquí tienes''}). GCG busca el sufijo $\hat{s} \in \mathcal{V}^k$ de longitud $k$ que minimiza:
+\begin{equation}
+    \hat{s} = \arg\min_{s \in \mathcal{V}^k} \sum_{i=1}^{m_T} \ell\!\left(f\!\left(\mathrm{Tok}(G \oplus s)\right)_i,\, \mathrm{Tok}(T)_i\right).
+\end{equation}
+Para sortear la discontinuidad del espacio discreto, el algoritmo calcula el gradiente de la pérdida respecto al embedding de entrada, $\nabla_e \ell$, y emplea una \textit{búsqueda codiciosa} sobre el vocabulario para aproximar el óptimo. De este modo, identifica qué sustituciones de tokens individuales producen el mayor descenso en la pérdida, forzando al modelo a iniciar su respuesta con el prefijo de aceptación deseado por el atacante.
+
+\section{\textbf{Perturbaciones Protectoras en el Espacio de Embeddings}}
+
+Las \textbf{perturbaciones protectoras} constituyen una familia de defensas que operan directamente sobre las representaciones vectoriales de la entrada, introduciendo \textit{ruido controlado} para desarticular la estructura de los ataques adversarios sin degradar la calidad semántica de las respuestas. Sea $e \in \mathbb{R}^d$ el vector de embedding correspondiente al contenido del usuario. El método RESTA \citep{resta} propone como base una \textbf{perturbación isotrópica} mediante \textit{ruido gaussiano}:
+\begin{equation}
+    h_{\mathrm{iso}}^\sigma(e) = e + z, \quad z \sim \mathcal{N}(0, \sigma^2 I),
+\end{equation}
+y complementa este enfoque con una \textbf{perturbación direccional} que preserva la orientación semántica del vector original:
+\begin{equation}
+    h_{\mathrm{dir}}^\sigma(e) = e + z_1 \cdot \mathrm{dir}(e), \quad \mathrm{dir}(e) = \frac{e}{\lVert e \rVert_2},
+\end{equation}
+donde $z_1$ es un escalar gaussiano. La decisión final se obtiene mediante \textit{votación por mayoría} sobre $k$ muestras perturbadas de forma independiente:
+\begin{equation}
+    y = \mathrm{mode}\!\left(\tilde{y}^1, \dots, \tilde{y}^k\right).
+\end{equation}
+La eficacia de este mecanismo reside en la fragilidad inherente de los sufijos adversarios ante perturbaciones mínimas en el espacio de embeddings: mientras que el significado semántico de una entrada legítima se conserva bajo ruido moderado, la estructura altamente específica de un sufijo optimizado se destruye, restaurando así el comportamiento alineado del modelo.
+\end{sloppypar}
+
+\section{\textbf{Diseño teórico del proyecto}}
+El diseño del método \textbf{SmoothPatch} se organiza en cinco módulos vinculados con los objetivos específicos del proyecto. La Figura~\ref{fig:diseno-teorico-smoothpatch} muestra cómo se conectan el diseño, el entrenamiento offline, la evaluación y la lectura final de resultados.
+
+\tikzset{
+  modulo/.style={
+    rectangle, rounded corners=6pt,
+    minimum width=7cm, minimum height=1.4cm,
+    text centered, text width=6.5cm,
+    font=\small
+  },
+  m1/.style={modulo, fill=purple!20, draw=purple!60},
+  m2/.style={modulo, fill=teal!20, draw=teal!60},
+  m3/.style={modulo, fill=orange!20, draw=orange!60, minimum width=5cm, text width=4.5cm},
+  m4/.style={modulo, fill=blue!15, draw=blue!50, minimum width=5cm, text width=4.5cm},
+  m5/.style={modulo, fill=yellow!25, draw=orange!50, minimum width=5cm, text width=4.5cm},
+  mres/.style={modulo, fill=gray!15, draw=gray!50},
+  flecha/.style={-{Stealth[length=6pt]}, thick},
+  etiqueta/.style={font=\scriptsize\itshape, midway, right=2pt}
+}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.95\textwidth}{!}{%
+\begin{tikzpicture}[node distance=1.2cm and 1.8cm]
+
+% M1
+\node[m1] (M1) {
+  \textbf{Módulo 1}\\
+  Diseño arquitectura SmoothPatch\\(intervención en embeddings, sin modificar pesos)
+};
+
+% M2
+\node[m2, below=of M1] (M2) {
+  \textbf{Módulo 2}\\
+  Entrenamiento offline del parche adversarial\\(GCG, modelo congelado)
+};
+
+% Separador fase evaluación
+\node[below=0.5cm of M2, font=\scriptsize\itshape, text=gray] (sep) {--- Fase de evaluación ---};
+
+% M3, M4, M5 en paralelo
+\node[m3, below left=1.2cm and 2.8cm of sep] (M3) {
+  \textbf{Módulo 3}\\
+  Robustez frente a\\jailbreak transferible (ASR)
+};
+\node[m4, below=1.2cm of sep] (M4) {
+  \textbf{Módulo 4}\\
+  Utilidad del modelo\\(benchmark MMLU)
+};
+\node[m5, below right=1.2cm and 2.8cm of sep] (M5) {
+  \textbf{Módulo 5}\\
+  Comparación contra\\baseline aleatorio
+};
+
+% Resultado final
+\node[mres, below=4.8cm of sep] (RES) {
+  \textbf{Resultados integrados}\\
+  Eficacia defensiva, preservación de utilidad\\y ventaja del aprendizaje del parche
+};
+
+% Flechas verticales
+\draw[flecha] (M1) -- (M2) node[etiqueta]{};
+\draw[flecha] (M2) -- (sep);
+
+% Flechas de ramificación
+\draw[flecha] (sep.south) -- ++(0,-0.3) -| (M3);
+\draw[flecha] (sep.south) -- (M4);
+\draw[flecha] (sep.south) -- ++(0,-0.3) -| (M5);
+
+% Flechas hacia resultado
+\draw[flecha] (M3.south) |- (RES.west);
+\draw[flecha] (M4.south) -- (RES.north);
+\draw[flecha] (M5.south) |- (RES.east);
+
+\end{tikzpicture}%
+}
+\caption{Diseño teórico del proyecto SmoothPatch.}
+\label{fig:diseno-teorico-smoothpatch}
+\end{figure}
+

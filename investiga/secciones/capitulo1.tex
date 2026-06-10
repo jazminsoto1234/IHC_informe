@@ -1,0 +1,61 @@
+\chapter{REVISIÓN CRÍTICA DE LA LITERATURA}
+
+\begin{sloppypar}
+\section{\textbf{Fuente 1: Safe RLHF (Dai et al., 2023)}}
+
+Safe RLHF propone un marco de aprendizaje por refuerzo seguro que desacopla la utilidad de la inocuidad tanto en la anotación de datos como en el entrenamiento del modelo. Su enfoque utiliza el método de Lagrange para transformar el problema de seguridad en una optimización restringida, permitiendo ajustar dinámicamente el equilibrio entre utilidad e inocuidad durante el proceso de entrenamiento.
+
+Experimentalmente, el método fue aplicado sobre Alpaca-7B, dando lugar al modelo Beaver-v3. Los resultados muestran un incremento simultáneo en los puntajes de utilidad (+244.91 Elo según GPT-4) e inocuidad (+268.31 Elo) respecto al modelo base. Asimismo, la probabilidad de generar respuestas dañinas se redujo de 53.08\% a 2.45\%.
+
+No obstante, el enfoque presenta limitaciones importantes. Aunque evita overhead adicional en inferencia, depende de procesos de anotación humana costosos y del acceso restringido a grandes volúmenes de datos de preentrenamiento.
+
+
+\section{\textbf{Fuente 2: SmoothLLM (Robey et al., 2024)}}
+
+SmoothLLM propone una defensa en tiempo de inferencia que no requiere reentrenamiento del modelo. El método se basa en la fragilidad de los sufijos adversarios frente a perturbaciones aleatorias aplicadas a nivel de caracteres, incluyendo inserciones, intercambios y parches. Para tomar la decisión final, el sistema genera múltiples versiones perturbadas de la entrada y agrega las respuestas mediante votación por mayoría.
+
+Los resultados experimentales reportan una alta robustez frente al ataque GCG, reduciendo el Attack Success Rate (ASR) en Vicuna desde valores cercanos al 98\% hasta menos del 1\%. Sin embargo, el método afecta significativamente la utilidad del modelo, alcanzando únicamente un 27.8\% en AlpacaEval bajo configuraciones estándar.
+
+Entre sus principales limitaciones se encuentra el elevado overhead computacional, ya que el método es inherentemente $N$ veces más costoso que una generación convencional debido al procesamiento de múltiples muestras. Además, la utilidad disminuye progresivamente conforme aumenta el nivel de perturbación aplicado.
+
+
+
+\section{\textbf{Fuente 3: RESTA (Hase et al., 2025)}}
+
+RESTA traslada el concepto de suavizado aleatorio al espacio de embeddings, inyectando ruido gaussiano directamente sobre las representaciones internas del contenido del usuario. Adicionalmente, introduce el suavizado del prefijo de respuesta, aplicando la defensa únicamente a los primeros tokens generados para reducir el costo computacional asociado al procesamiento completo de la secuencia.
+
+En términos experimentales, RESTA reporta un mejor equilibrio entre seguridad y utilidad en comparación con SmoothLLM. Utilizando un nivel de ruido de $(\sigma = 1.0)$, el método reduce el ASR del ataque GCG al 2\%, mientras mantiene un puntaje de 50.3\% en AlpacaEval.
+
+A pesar de estas mejoras, RESTA aún mantiene costos adicionales debido al procesamiento paralelo de múltiples muestras durante el inicio de la generación. Asimismo, niveles elevados de ruido pueden degradar la semántica de las representaciones internas al alterar la dirección de los vectores de embedding.
+
+
+
+\section{\textbf{Fuente 4: MIXAT (Dékány et al., 2025)}}
+
+MIXAT propone un método de entrenamiento adversarial que combina la eficiencia de perturbaciones continuas en el espacio de embeddings con la robustez de ataques discretos basados en reformulación textual. El entrenamiento busca centrar las perturbaciones continuas alrededor de semillas adversarias discretas, permitiendo una defensa más estable frente a distintos tipos de ataques.
+
+Los resultados experimentales muestran mejoras significativas respecto a otros métodos de entrenamiento adversarial. En Zephyr-7B, MIXAT alcanza un ALO-ASR de 12.5\%, superando ampliamente a CAT (70.0\%) y R2D2 (77.5\%). Además, mantiene una utilidad competitiva en benchmarks generales como MMLU y ARC-E.
+
+Sin embargo, el método conserva vulnerabilidades residuales frente a ataques de sufijo específicos como GCG cuando estos no son incluidos explícitamente durante el entrenamiento. Incorporarlos incrementaría considerablemente el costo computacional, llegando a quintuplicar el tiempo de ejecución.
+
+
+\section{\textbf{Fuente 5: Short-length AT (Fu et al., 2025)}}
+
+Short-length AT plantea que es posible entrenar defensas robustas utilizando únicamente sufijos adversarios cortos. El enfoque se sustenta en fundamentos teóricos basados en aprendizaje en contexto (ICL) para modelos con mecanismos de atención lineal, demostrando que perturbaciones de longitud $(\Theta(\sqrt{M}))$ pueden generalizar a ataques mucho más largos de longitud $(\Theta(M))$.
+
+Los resultados experimentales indican que entrenar con sufijos de 20 tokens permite reducir el ASR de ataques de hasta 120 tokens en al menos un 30\% en todos los escenarios evaluados. Además, este enfoque reduce entre un 30\% y 60\% el tiempo total de entrenamiento respecto a métodos adversariales tradicionales.
+
+Como limitación, el método fue validado principalmente sobre ataques basados en sufijos, como GCG y BEAST. Su efectividad frente a ataques semánticos más complejos, como PAIR, resulta limitada, sin lograr reducir el ASR por debajo del 50\% en algunos experimentos.
+
+
+
+\section{\textbf{Análisis de resultados}}
+
+
+La revisión de estas dos líneas permite ubicar una limitación concreta en las defensas actuales contra jailbreaks en LLMs. Las defensas aplicadas durante la inferencia logran proteger el modelo sin modificar sus parámetros originales, pero introducen un costo computacional adicional asociado a perturbaciones estocásticas, múltiples evaluaciones o mecanismos de verificación sobre cada consulta. Por otro lado, los enfoques basados en entrenamiento adversarial reducen el overhead durante la inferencia, aunque trasladan el costo a procesos de optimización sobre los parámetros del modelo y a la generación iterativa de ejemplos adversarios, cuya complejidad aumenta conforme crece el tamaño del sistema.
+
+A partir de esta comparación, se observa que las investigaciones revisadas han concentrado sus mecanismos de defensa principalmente en dos niveles: perturbaciones durante la inferencia o ajustes sobre los pesos del modelo mediante entrenamiento adversarial. Sin embargo, ninguna de las propuestas analizadas explora directamente la optimización de una perturbación protectora persistente sobre el espacio de embeddings de entrada como mecanismo defensivo específico frente a ataques GCG. Mientras RESTA introduce perturbaciones controladas en inferencia con el objetivo de preservar la semántica de los tokens y reducir degradación en el rendimiento, y los métodos adversariales tradicionales modifican los parámetros internos del modelo, permanece sin explorar un enfoque intermedio centrado exclusivamente en intervenir la representación vectorial de entrada sin reajustar los pesos completos del sistema.
+
+A partir de esta revisión, se plantea que los prompts adversarios generados mediante GCG podrían producir desplazamientos relativamente sistemáticos en el espacio de embeddings, y que una perturbación protectora aprendida podría reducir su efecto. Bajo esta premisa, un parche fijo no buscaría adaptarse dinámicamente a cada consulta, sino desplazar de forma consistente aquellas representaciones asociadas a patrones adversarios frecuentes, manteniendo al mismo tiempo una alteración limitada sobre consultas legítimas. Con esa base, el proyecto propone SmoothPatch: una defensa que aprende el parche usando ejemplos adversarios generados con GCG, pero limita la optimización al propio parche y no a todos los pesos del modelo. Posteriormente, el parche se aplica durante la inferencia como una transformación fija sobre los embeddings de entrada, incorporando únicamente una operación adicional sobre cada consulta y evitando los múltiples muestreos o procesos iterativos requeridos por otras defensas basadas en inferencia.
+
+\end{sloppypar}

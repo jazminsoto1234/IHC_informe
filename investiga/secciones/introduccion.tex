@@ -1,0 +1,43 @@
+\customchapter{INTRODUCCIÓN} 
+
+
+Los Modelos de Lenguaje Grandes (LLMs) se han consolidado como una de las tecnologías más transformadoras de la última década. Herramientas como ChatGPT son utilizadas por más de 700 millones de personas semanalmente, abarcando tareas que van desde la redacción de textos hasta la asistencia en decisiones complejas. Sin embargo, dado que estos modelos son entrenados con volúmenes masivos de contenido proveniente de internet, que incluye tanto información benigna como perjudicial, poseen de manera intrínseca la capacidad de generar respuestas dañinas si son inducidos a ello. La respuesta más consolidada a esta vulnerabilidad ha sido Safe RLHF, que desacopla utilidad e inocuidad en objetivos separados mediante un proceso de optimización con restricciones, logrando una alineación más principiada que RLHF clásico \cite{safe-rlhf}. Sin embargo, al requerir actualizar la totalidad de los pesos del modelo en cada iteración, su costo de entrenamiento escala directamente con el tamaño del modelo, haciéndolo inviable fuera de entornos con recursos computacionales significativos.
+
+Sobre modelos ya alineados, GCG mostró que el entrenamiento de seguridad por sí solo no basta. El algoritmo optimiza mediante búsqueda discreta basada en gradientes un sufijo adversario que, al concatenarse a cualquier consulta dañina, incrementa drásticamente la probabilidad de que el modelo responda de forma afirmativa \cite{gcg}. Un resultado especialmente relevante fue la transferencia de estos sufijos desde modelos abiertos hacia sistemas propietarios como GPT-4 y Claude, lo que reforzó la necesidad de defensas con menor costo operativo.
+
+A partir de ese problema, la literatura ha seguido dos líneas principales. El primero busca reducir el costo de entrenamiento manteniendo cero overhead en inferencia. MIXAT con adaptadores LoRA introduce un parámetro de escalado $\lambda$ que ajusta dinámicamente el balance entre robustez y utilidad \cite{mixat-lora}, aunque valores superiores a uno producen over-refusal y la robustez se deteriora bajo cuantización extrema. Short-length Adversarial Training demuestra que defender contra ataques de longitud $M$ solo requiere entrenamiento con sufijos de longitud $\sqrt{M}$ \cite{short-length-at}, reduciendo el costo de síntesis adversaria sin overhead en inferencia, aunque su validación se restringe a sufijos sin evidencia en jailbreaks más complejos. El segundo frente elimina el costo de entrenamiento trasladando la defensa a la inferencia. SmoothLLM perturba aleatoriamente caracteres en múltiples copias del prompt y agrega las predicciones \cite{smoothllm}, mientras que RESTA opera directamente en el espacio de embeddings inyectando ruido aleatorio a los vectores de representación del usuario, logrando mejor equilibrio entre robustez y utilidad sin requerir modelos auxiliares \cite{resta}. El punto débil común es el costo en inferencia: ambos requieren procesar varias versiones del prompt por consulta, lo cual dificulta su uso a gran escala.
+
+En conjunto, estos enfoques dejan una tensión abierta: reducir el costo de entrenamiento suele aumentar el costo por consulta, mientras que eliminar el overhead en inferencia exige procesos de ajuste más caros. Este trabajo se ubica precisamente en ese punto intermedio.
+
+
+
+\introsection{Formulación del problema}
+
+Las defensas adversariales propuestas para LLMs continúan enfrentando una tensión no resuelta entre costo de entrenamiento y overhead en inferencia. Los enfoques basados en entrenamiento adversarial reducen o eliminan la carga computacional durante la inferencia, pero requieren procesos de ajuste costosos sobre el modelo, incluso cuando emplean mecanismos de adaptación eficientes como LoRA o estrategias de síntesis reducida de ejemplos adversarios. En contraste, las defensas basadas en perturbaciones aleatorias durante la inferencia, como SmoothLLM y RESTA, evitan modificar los parámetros del modelo, pero dependen del procesamiento de múltiples variantes del prompt por consulta, incrementando significativamente la latencia y el costo operacional. Aunque ambos frentes han demostrado efectividad parcial frente a ataques de jailbreak, la literatura actual aún no evidencia mecanismos capaces de mantener robustez frente a ataques automáticos y transferibles como GCG reduciendo el overhead en inferencia mediante la concentración del costo computacional en una fase de entrenamiento offline.
+
+\introsection{Alcance del proyecto}
+
+Bajo este contexto, el alcance del presente proyecto contempla el diseño e implementación de SmoothPatch, un mecanismo de defensa adversarial inspirado en el principio de perturbación de SmoothLLM pero trasladado al espacio vectorial continuo de embeddings. A diferencia de su predecesor, que opera perturbando tokens durante la inferencia, SmoothPatch aprende un parche vectorial entrenado con ejemplos adversarios generados mediante GCG, aplicado de forma estática sobre la representación interna del modelo sin modificar sus pesos originales. El alcance de la evaluación contempla Llama 3.2-3B frente a ataques de tipo GCG en dos dimensiones: efectividad defensiva, medida mediante la tasa de éxito del atacante, y preservación de utilidad, medida mediante el benchmark MMLU.
+
+\introsection{Resultados Esperados}
+
+Se espera que SmoothPatch logre una reducción significativa en la tasa de éxito de los ataques adversarios manteniendo una degradación de utilidad mínima o controlada. De confirmarse, estos resultados posicionarían al espacio vectorial de embeddings como un dominio viable y aún poco explorado para el desarrollo de estrategias de defensa, abriendo nuevas direcciones de investigación sobre la geometría interna de los LLMs y su relación con la intencionalidad de las consultas.
+
+\introsection{Objetivos de investigación}
+
+\subsection*{Objetivo General}
+Diseñar e implementar un mecanismo de defensa adversarial para LLMs capaz de reducir la efectividad de ataques jailbreak transferibles, trasladando el costo computacional a una fase de entrenamiento offline y minimizando el overhead durante la inferencia, sin modificar los parámetros originales del modelo.
+
+\subsection*{Objetivos Específicos}
+
+\begin{itemize}
+    \item Diseñar la arquitectura de SmoothPatch para su integración sobre el espacio de embeddings de un LLM.
+
+    \item Implementar un mecanismo de entrenamiento de parches vectoriales utilizando ejemplos adversarios generados mediante GCG.
+
+    \item Evaluar la efectividad defensiva de SmoothPatch frente a ataques jailbreak mediante la tasa de éxito del atacante.
+
+    \item Analizar el impacto de SmoothPatch sobre la utilidad del modelo utilizando el benchmark MMLU.
+
+    \item Comparar el desempeño de SmoothPatch frente a mecanismos basados en perturbaciones aleatorias en embeddings.
+\end{itemize}

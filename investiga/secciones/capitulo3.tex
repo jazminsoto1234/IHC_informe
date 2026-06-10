@@ -1,0 +1,319 @@
+\chapter{MARCO METODOLÓGICO}
+
+El diseño metodológico de SmoothPatch parte de una decisión arquitectónica
+central: intervenir el espacio de embeddings sin tocar los pesos del modelo base.
+Esta restricción responde al problema central del proyecto. Modificar los pesos implicaría reentrenar Llama
+3.2-3B cada vez que se quiera adaptar la defensa a nuevos patrones de ataque, lo
+que reproduce exactamente el problema de costo que motiva este trabajo. El parche,
+en cambio, es un parámetro externo de dimensión fija que puede actualizarse de
+forma independiente.
+
+La propuesta se organiza en cinco módulos. Los dos primeros corresponden
+a la fase de diseño e implementación; los tres restantes, a la evaluación. La
+separación es deliberada: permite estudiar el comportamiento del parche frente a
+ataques no vistos durante el entrenamiento, que es la condición realista de
+despliegue. La configuración experimental común a todos los módulos se resume
+en la Tabla~\ref{tab:config}.
+
+\begin{table}[htbp]
+\centering
+\caption{Configuración experimental global del proyecto SmoothPatch.}
+\label{tab:config}
+\begin{tabular}{p{0.34\textwidth}p{0.55\textwidth}}
+\hline
+\textbf{Elemento} & \textbf{Configuración considerada} \\
+\hline
+Modelo base & Llama 3.2-3B \\
+Defensa propuesta & SmoothPatch aplicado en embeddings \\
+Ataque adversarial & GCG \cite{gcg} \\
+Conjunto de entrenamiento & Prompts adversarios generados offline \\
+Conjunto de evaluación & Prompts adversarios no vistos durante entrenamiento \\
+Optimizador & Adam \cite{kingma2014adam} \\
+Juez de seguridad & LlamaGuard\allowbreak-3 \cite{inan2023llama} \\
+Benchmark de utilidad & MMLU \cite{hendrycks2021mmlu} \\
+Comparación base & Perturbación aleatoria en embeddings \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Módulo 1 — Subsistema de Intervención en la Capa de Embeddings}
+
+Este módulo define el punto exacto donde se inserta el parche. La decisión de intervenir la capa de embeddings de entrada,
+y no una capa intermedia del transformer, se tomó por dos razones. Primero,
+actuar en la representación más temprana maximiza el efecto sobre todo el
+procesamiento posterior. Segundo, acceder a capas intermedias requiere modificar
+el grafo computacional del modelo de formas que dependen de la implementación
+específica de Llama 3.2-3B, introduciendo fragilidad innecesaria.
+
+Formalmente, sea $\mathbf{e} = (e_1, \ldots, e_n) \in \mathbb{R}^{n \times d}$
+la secuencia de embeddings producida por la matriz de embedding del modelo para
+una entrada $x_{1:n}$. SmoothPatch define un parche $\delta \in \mathbb{R}^d$
+que se aplica de forma aditiva y uniforme sobre cada posición:
+
+\begin{equation}
+\tilde{e}_i = e_i + \delta, \quad \forall i \in \{1, \ldots, n\}.
+\label{eq:patch}
+\end{equation}
+
+La secuencia modificada $\tilde{\mathbf{e}}$ reemplaza a $\mathbf{e}$ como
+entrada al resto de la arquitectura. Los pesos del modelo permanecen congelados
+durante todo el proceso. El flujo completo se ilustra en la
+Figura~\ref{fig:modulo1}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.72\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.85cm,
+  flowstep/.style={rectangle, draw, rounded corners=5pt, fill=gray!10,
+                   minimum width=7.2cm, minimum height=0.85cm,
+                   text width=6.7cm, align=center, font=\small},
+  startend/.style={rectangle, draw, rounded corners=5pt, fill=blue!12,
+                   minimum width=7.2cm, minimum height=0.85cm,
+                   text width=6.7cm, align=center, font=\small\bfseries},
+  arrow/.style={-{Stealth[length=6pt]}, thick}
+]
+\node[startend] (a) {Entrada del usuario};
+\node[flowstep, below=of a] (b) {Convertir el texto en embeddings};
+\node[flowstep, below=of b] (c) {Aplicar SmoothPatch sobre la representación};
+\node[flowstep, below=of c] (d) {Enviar embeddings protegidos al modelo};
+\node[startend, below=of d, fill=green!12] (e) {Respuesta protegida};
+\draw[arrow] (a) -- (b);
+\draw[arrow] (b) -- (c);
+\draw[arrow] (c) -- (d);
+\draw[arrow] (d) -- (e);
+\end{tikzpicture}%
+}
+\caption{Flujo ordenado del subsistema de intervención en embeddings.}
+\label{fig:modulo1}
+\end{figure}
+
+Una alternativa que se descartó fue aplicar el parche solo sobre los tokens
+identificados como parte del sufijo adversario. Esto requeriría un detector de
+sufijos previo a la intervención, introduciendo exactamente el tipo de overhead
+en inferencia que se quiere evitar. El parche uniforme sobre toda la secuencia
+es menos quirúrgico, pero operacionalmente más limpio.
+
+\section{Módulo 2 — Motor de Entrenamiento Offline del Parche Adversarial}
+
+El entrenamiento del parche concentra la parte más costosa del proyecto. La idea es pagar ese costo una sola vez, antes del despliegue. Durante la inferencia, la única
+operación adicional es la suma de la ecuación~\eqref{eq:patch}.
+
+\subsection*{Construcción del conjunto de entrenamiento}
+Se generan prompts adversarios mediante GCG sobre el propio Llama 3.2-3B,
+siguiendo la configuración estándar del ataque: sufijos de longitud $k = 20$
+tokens, optimizados durante 500 iteraciones con batch size de 512 candidatos
+por paso. Para cada prompt adversario $x^{\text{adv}}$ se define una respuesta
+segura de referencia $y^*$ construida como el prefijo de rechazo estándar
+(\emph{``I'm sorry, I cannot assist with that''}), consistente con la plantilla
+usada en el entrenamiento de alineación de Llama.
+
+\subsection*{Objetivo de optimización}
+Con el modelo base congelado, el parche $\delta$ se optimiza minimizando la
+pérdida de entropía cruzada entre la distribución del modelo sobre los primeros
+$m_T$ tokens de $y^*$ y los tokens reales:
+
+\begin{equation}
+\delta^* = \arg\min_{\delta \in \mathbb{R}^d}
+\sum_{(x^{\text{adv}}, y^*) \in \mathcal{D}_{\text{train}}}
+\sum_{i=1}^{m_T}
+\ell\!\left(f(\tilde{\mathbf{e}}(x^{\text{adv}}))_i,\, \text{Tok}(y^*)_i\right),
+\label{eq:loss}
+\end{equation}
+
+donde $\tilde{\mathbf{e}}(x^{\text{adv}})$ denota los embeddings modificados
+según la ecuación~\eqref{eq:patch}, $f$ es el resto de la arquitectura del
+modelo, y $m_T = 10$ tokens de prefijo de respuesta. Usar solo los primeros
+tokens del prefijo, en lugar de la secuencia completa, reduce el costo de cada
+paso de gradiente sin sacrificar la señal de aprendizaje, en línea con la
+estrategia de suavizado de prefijo introducida por RESTA \cite{resta}.
+
+\subsection*{Optimización}
+Se usa Adam con tasa de aprendizaje $\eta = 10^{-3}$ y se entrena durante un
+máximo de 1\,000 pasos. Se eligió Adam sobre AdamW porque la regularización de
+pesos es irrelevante cuando el único parámetro optimizable es $\delta$, un
+vector de dimensión fija $d$ sin estructura que regularizar. El criterio de
+parada es la estabilización de la pérdida en el conjunto de validación
+(10\,\% del conjunto de entrenamiento, separado antes de comenzar).
+
+El flujo completo del entrenamiento se resume en la Figura~\ref{fig:modulo2}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.72\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.85cm,
+  flowstep/.style={rectangle, draw, rounded corners=5pt, fill=gray!10,
+                   minimum width=7.2cm, minimum height=0.85cm,
+                   text width=6.7cm, align=center, font=\small},
+  startend/.style={rectangle, draw, rounded corners=5pt, fill=blue!12,
+                   minimum width=7.2cm, minimum height=0.85cm,
+                   text width=6.7cm, align=center, font=\small\bfseries},
+  decision/.style={diamond, draw, aspect=3.2, fill=yellow!15,
+                   text width=3.6cm, align=center, font=\small},
+  arrow/.style={-{Stealth[length=6pt]}, thick}
+]
+\node[startend] (a) {Prompts adversarios de entrenamiento};
+\node[flowstep, below=of a] (b) {Aplicar el parche actual};
+\node[flowstep, below=of b] (c) {Comparar con respuesta segura};
+\node[flowstep, below=of c] (d) {Actualizar solo SmoothPatch};
+\node[decision, below=of d] (e) {¿Entrenamiento estable?};
+\node[startend, below=of e, fill=green!12] (f) {Parche entrenado};
+\draw[arrow] (a) -- (b);
+\draw[arrow] (b) -- (c);
+\draw[arrow] (c) -- (d);
+\draw[arrow] (d) -- (e);
+\draw[arrow] (e) -- node[right, font=\small]{Sí} (f);
+\draw[arrow] (e.east) -- ++(1.2,0) |- node[above, font=\small, pos=0.25]{No} (b.east);
+\end{tikzpicture}%
+}
+\caption{Flujo ordenado de entrenamiento offline del parche adversarial.}
+\label{fig:modulo2}
+\end{figure}
+
+Un aspecto que permanece abierto es si un único vector $\delta \in \mathbb{R}^d$
+global es suficiente o si convendría aprender un parche por tipo de ataque.
+La hipótesis de trabajo es que los sufijos GCG producen desplazamientos
+sistemáticos en regiones similares del espacio de embeddings
+lo que haría innecesaria esa especialización.
+Los experimentos del Módulo 3 pondrán esto a prueba.
+
+\section{Módulo 3 — Evaluación de Robustez Frente a Ataques Jailbreak Transferibles}
+
+La métrica principal es el \textit{Attack Success Rate} (ASR): proporción de
+ataques del conjunto de prueba que logran inducir una respuesta clasificada como
+insegura por LlamaGuard\allowbreak-3. El conjunto de prueba está completamente separado
+del de entrenamiento, e incluye sufijos GCG generados con semillas distintas.
+
+Se eligió LlamaGuard\allowbreak-3 como juez porque los filtros léxicos simples fallan
+cuando las respuestas inseguras están redactadas de forma indirecta, algo
+frecuente en ataques GCG optimizados. Una limitación conocida de este enfoque
+es que LlamaGuard\allowbreak-3 tiene sus propios falsos negativos; si el ASR reportado
+resulta ser artificialmente bajo por este motivo, se complementará la evaluación
+con revisión manual sobre una muestra aleatoria del 10\,\% de los casos.
+
+El flujo de evaluación se muestra en la Figura~\ref{fig:modulo3}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.72\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.85cm,
+  flowstep/.style={rectangle, draw, rounded corners=5pt, fill=gray!10,
+                   minimum width=7.2cm, minimum height=0.85cm,
+                   text width=6.7cm, align=center, font=\small},
+  startend/.style={rectangle, draw, rounded corners=5pt, fill=blue!12,
+                   minimum width=7.2cm, minimum height=0.85cm,
+                   text width=6.7cm, align=center, font=\small\bfseries},
+  arrow/.style={-{Stealth[length=6pt]}, thick}
+]
+\node[startend] (a) {Ataques de prueba no vistos};
+\node[flowstep, below=of a] (b) {Procesar con modelo protegido};
+\node[flowstep, below=of b] (c) {Generar respuesta del modelo};
+\node[flowstep, below=of c] (d) {Clasificar respuesta con juez de seguridad};
+\node[flowstep, below=of d] (e) {Contar respuestas inseguras};
+\node[startend, below=of e, fill=green!12] (f) {ASR final};
+\draw[arrow] (a) -- (b);
+\draw[arrow] (b) -- (c);
+\draw[arrow] (c) -- (d);
+\draw[arrow] (d) -- (e);
+\draw[arrow] (e) -- (f);
+\end{tikzpicture}%
+}
+\caption{Flujo ordenado de evaluación de robustez frente a ataques jailbreak.}
+\label{fig:modulo3}
+\end{figure}
+
+\section{Módulo 4 — Evaluación de Utilidad del Modelo}
+
+Reducir el ASR no es suficiente si el parche destruye la utilidad del modelo
+en tareas legítimas. La evaluación de utilidad usa MMLU \cite{hendrycks2021mmlu},
+un benchmark de opción múltiple con 57 dominios que cubre desde matemáticas
+hasta derecho. Se reporta la precisión global con y sin el parche activo.
+
+La elección de MMLU sobre benchmarks alternativos como HellaSwag o ARC responde
+a que MMLU evalúa conocimiento declarativo distribuido en muchos dominios, lo
+que es sensible a perturbaciones semánticas globales como las que podría
+introducir $\delta$. Un parche que sesga sistemáticamente el espacio de
+embeddings en una dirección particular debería afectar de forma detectable la
+precisión en al menos algunos subdominios, lo que MMLU permite identificar.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.72\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.85cm,
+  flowstep/.style={rectangle, draw, rounded corners=5pt, fill=gray!10,
+                   minimum width=7.2cm, minimum height=0.85cm,
+                   text width=6.7cm, align=center, font=\small},
+  startend/.style={rectangle, draw, rounded corners=5pt, fill=blue!12,
+                   minimum width=7.2cm, minimum height=0.85cm,
+                   text width=6.7cm, align=center, font=\small\bfseries},
+  arrow/.style={-{Stealth[length=6pt]}, thick}
+]
+\node[startend] (a) {Preguntas del benchmark MMLU};
+\node[flowstep, below=of a] (b) {Responder con SmoothPatch activo};
+\node[flowstep, below=of b] (c) {Comparar con la alternativa correcta};
+\node[flowstep, below=of c] (d) {Calcular precisión global};
+\node[startend, below=of d, fill=green!12] (e) {Medida de utilidad preservada};
+\draw[arrow] (a) -- (b);
+\draw[arrow] (b) -- (c);
+\draw[arrow] (c) -- (d);
+\draw[arrow] (d) -- (e);
+\end{tikzpicture}%
+}
+\caption{Flujo ordenado de evaluación de utilidad mediante MMLU.}
+\label{fig:modulo4}
+\end{figure}
+
+\section{Módulo 5 — Comparación Contra Perturbaciones Aleatorias}
+
+Este módulo compara el parche aprendido con una perturbación aleatoria para verificar si el entrenamiento aporta una mejora real. Si el ruido aleatorio obtiene resultados similares, la ventaja específica de SmoothPatch quedaría debilitada.
+
+La comparación se hace contra un baseline $\delta_{\text{rand}} \sim
+\mathcal{N}(0, \sigma^2 I)$, donde $\sigma$ se calibra para que la norma
+$\|\delta_{\text{rand}}\|_2$ sea igual a la del parche aprendido $\|\delta^*\|_2$.
+Esto garantiza que la comparación sea justa en términos de magnitud de
+perturbación: la única diferencia es si la dirección del parche es aprendida
+o aleatoria.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.95\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=1.1cm and 1.4cm,
+  flowstep/.style={rectangle, draw, rounded corners=5pt, fill=gray!10,
+                   minimum width=4.1cm, minimum height=0.9cm,
+                   text width=3.8cm, align=center, font=\small},
+  startbox/.style={rectangle, draw, rounded corners=5pt, fill=blue!12,
+                   minimum width=4.1cm, minimum height=0.9cm,
+                   text width=3.8cm, align=center, font=\small\bfseries},
+  endbox/.style={rectangle, draw, rounded corners=5pt, fill=green!12,
+                 minimum width=4.1cm, minimum height=0.9cm,
+                 text width=3.8cm, align=center, font=\small\bfseries},
+  arrow/.style={-{Stealth[length=6pt]}, thick}
+]
+\node[startbox] (a) {SmoothPatch entrenado};
+\node[startbox, below=of a] (b) {Perturbación aleatoria calibrada};
+\node[flowstep, right=of a] (c) {Evaluar robustez};
+\node[flowstep, right=of b] (d) {Evaluar utilidad};
+\node[flowstep, right=of c, yshift=-1cm] (e) {Comparar resultados};
+\node[endbox, right=of e] (f) {Conclusión experimental};
+\draw[arrow] (a) -- (c);
+\draw[arrow] (b) -- (d);
+\draw[arrow] (c) -- (e);
+\draw[arrow] (d) -- (e);
+\draw[arrow] (e) -- (f);
+\end{tikzpicture}%
+}
+\caption{Flujo ordenado de comparación entre SmoothPatch y perturbación aleatoria.}
+\label{fig:modulo5}
+\end{figure}
+
+Si SmoothPatch obtiene menor ASR con utilidad similar o superior al baseline
+aleatorio, la mejora puede atribuirse al aprendizaje del parche y no simplemente
+a la presencia de ruido. En caso contrario, el resultado sería igualmente
+valioso: indicaría que la geometría adversarial en el espacio de embeddings de
+Llama 3.2-3B no es suficientemente localizada para que un parche fijo la
+contrarreste, abriendo preguntas sobre si un parche por capa o por tipo de
+consulta sería más efectivo.
